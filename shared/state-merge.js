@@ -86,16 +86,24 @@ export function mergeErrorItem(srvErr, cliErr) {
     ? cliErr.resumoMentor
     : (srvErr.resumoMentor || cliErr.resumoMentor || '');
 
-  const autopsiaPendente = analiseIA
-    ? (Boolean(srvErr.autopsiaPendente) && Boolean(cliErr.autopsiaPendente))
-    : (Boolean(srvErr.autopsiaPendente) || Boolean(cliErr.autopsiaPendente));
+  const removedFromCaderno = Boolean(srvErr.removedFromCaderno || cliErr.removedFromCaderno);
+  const removedFromCadernoAt = removedFromCaderno
+    ? maxIsoTimestamp(srvErr.removedFromCadernoAt, cliErr.removedFromCadernoAt)
+    : undefined;
 
-  const duvidasPendentes = mergePendingDoubts(srvErr.duvidasPendentes, cliErr.duvidasPendentes);
+  const autopsiaPendente = removedFromCaderno
+    ? false
+    : (analiseIA
+      ? (Boolean(srvErr.autopsiaPendente) && Boolean(cliErr.autopsiaPendente))
+      : (Boolean(srvErr.autopsiaPendente) || Boolean(cliErr.autopsiaPendente)));
+
+  const duvidasPendentes = removedFromCaderno ? [] : mergePendingDoubts(srvErr.duvidasPendentes, cliErr.duvidasPendentes);
   const chatHistory = mergeChatHistory(srvErr.chatHistory, cliErr.chatHistory);
 
   return {
     ...srvErr,
     ...cliErr,
+    ...(removedFromCaderno ? { removedFromCaderno: true, ...(removedFromCadernoAt ? { removedFromCadernoAt } : {}) } : {}),
     analiseIA,
     resumoMentor,
     autopsiaPendente,
@@ -105,7 +113,7 @@ export function mergeErrorItem(srvErr, cliErr) {
     comentario: (cliErr.comentario || '').length >= (srvErr.comentario || '').length ? (cliErr.comentario || srvErr.comentario || '') : srvErr.comentario,
     errorReasonType: cliErr.errorReasonType || srvErr.errorReasonType || '',
     errorReasonNote: (cliErr.errorReasonNote || '').length >= (srvErr.errorReasonNote || '').length ? (cliErr.errorReasonNote || srvErr.errorReasonNote || '') : srvErr.errorReasonNote,
-    revisado: useCliSrs ? Boolean(cliErr.revisado) : Boolean(srvErr.revisado),
+    revisado: removedFromCaderno ? true : (useCliSrs ? Boolean(cliErr.revisado) : Boolean(srvErr.revisado)),
     srsStage: useCliSrs ? cliErr.srsStage : srvErr.srsStage,
     srsLastReviewDate: useCliSrs ? cliErr.srsLastReviewDate : srvErr.srsLastReviewDate,
     srsNextDueDate: useCliSrs ? cliErr.srsNextDueDate : srvErr.srsNextDueDate,
@@ -439,9 +447,11 @@ export function mergeReviewConcepts(srvList = [], cliList = []) {
     const bTime = toTimestamp(b.lastReviewDate || b.updatedAt || b.createdAt);
     const useB = (bLen > aLen) || (bLen === aLen && bTime >= aTime);
     const mergedHistory = mergeHist(a.history, b.history);
-    return useB
+    const removed = Boolean(a.removedFromCaderno || b.removedFromCaderno);
+    const base = useB
       ? { ...a, ...b, history: mergedHistory }
       : { ...b, ...a, history: mergedHistory };
+    return removed ? { ...base, removedFromCaderno: true, mastered: true } : base;
   };
   (Array.isArray(srvList) ? srvList : []).forEach((item) => {
     if (item && item.id) map.set(item.id, item);

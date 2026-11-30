@@ -398,3 +398,101 @@ test('public/index.html inclui opção apenas revisão, seletor de tipo de sess�
   assert.equal(template.includes('Direitos Fundamentais'), false, 'Modelo JSON não deve listar todos os assuntos do catálogo');
   assert.equal(template.includes('Licitações e Contratos'), false, 'Modelo JSON não deve listar todas as matérias/assuntos do catálogo');
 });
+
+test('remoção de questão do Caderno de Estudos preserva índices, limpa revisão e sobrevive ao sync multi-dispositivo', async () => {
+  const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /data-nbremoveq=/, 'Visão por assunto deve ter botão para remover questão do Caderno');
+  assert.match(html, /data-cadremoveq=/, 'Visão por sessão deve ter botão para remover questão do Caderno');
+
+  const activeFn = html.match(/function isErrorActiveInCaderno\(e\) \{[\s\S]*?\n    \}/);
+  const removeFn = html.match(/function applyRemoveQuestionFromCaderno\(logId, idx\) \{[\s\S]*?\n    \}/);
+  const rebuildFn = html.match(/function rebuildLogCadernoFromErrors\(logEntry\) \{[\s\S]*?\n    \}/);
+  const reportFn = html.match(/function sessionHasReportableErrors\(log\) \{[\s\S]*?\n    \}/);
+  assert.ok(activeFn && removeFn && rebuildFn && reportFn, 'Funções de remoção no Caderno devem existir');
+
+  const sandbox = {
+    nbEditingQuestionKey: 'l1|0',
+    nbCollapsedQKeys: new Set(['l1|0']),
+    state: {
+      log: [{
+        id: 'l1',
+        date: '2026-11-29T10:00:00.000Z',
+        materiaId: 'm1',
+        assuntoId: 'a1',
+        acertos: 3,
+        total: 5,
+        errors: [
+          { texto: 'Questão 1 errada', marcada: 'A', correta: 'B', analiseIA: 'Autópsia 1', autopsiaPendente: true, duvidasPendentes: [{ id: 'd1', status: 'pending', pergunta: 'Por quê?' }], revisado: false },
+          { texto: 'Questão 2 errada', marcada: 'C', correta: 'D', analiseIA: 'Autópsia 2', revisado: false }
+        ],
+        caderno: { analise: '## Questão Errada #1\n\nAutópsia 1\n\n---\n\n## Questão Errada #2\n\nAutópsia 2', status: 'rascunho' }
+      }],
+      reviewConcepts: [
+        { id: 'rc0', sourceLogId: 'l1', sourceErrorIdx: 0, mastered: false },
+        { id: 'rc1', sourceLogId: 'l1', sourceErrorIdx: 1, mastered: false }
+      ]
+    },
+    ensureReviewConceptsList: () => sandbox.state.reviewConcepts
+  };
+  vm.runInNewContext(`${activeFn[0]}\n${reportFn[0]}\n${rebuildFn[0]}\n${removeFn[0]}`, sandbox);
+
+  const ok = sandbox.applyRemoveQuestionFromCaderno('l1', 0);
+  assert.equal(ok, true);
+  // Índices preservados: errors.length continua 2, erro #1 intacto no índice 1!
+  assert.equal(sandbox.state.log[0].errors.length, 2);
+  assert.equal(sandbox.state.log[0].errors[0].removedFromCaderno, true);
+  assert.equal(sandbox.state.log[0].errors[0].revisado, true);
+  assert.equal(sandbox.state.log[0].errors[0].autopsiaPendente, false);
+  assert.equal(sandbox.state.log[0].errors[0].duvidasPendentes.length, 0);
+  assert.equal(sandbox.state.log[0].errors[1].removedFromCaderno, undefined);
+  assert.equal(sandbox.state.reviewConcepts[0].removedFromCaderno, true);
+  assert.equal(sandbox.state.reviewConcepts[0].mastered, true);
+  assert.equal(sandbox.state.reviewConcepts[1].mastered, false);
+  assert.equal(sandbox.nbEditingQuestionKey, null);
+  assert.equal(sandbox.nbCollapsedQKeys.has('l1|0'), false);
+  assert.equal(sandbox.state.log[0].caderno.analise.includes('Autópsia 1'), false);
+  assert.equal(sandbox.state.log[0].caderno.analise.includes('Autópsia 2'), true);
+
+  // Sync concorrente: servidor ainda tem a questão ativa, cliente marcou removedFromCaderno -> merge mantém removida
+  const srvState = makeBaseState({
+    rev: 12,
+    container: {
+      log: [{
+        id: 'l1',
+        date: '2026-11-29T10:00:00.000Z',
+        materiaId: 'm1',
+        assuntoId: 'a1',
+        acertos: 3,
+        total: 5,
+        errors: [
+          { texto: 'Questão 1 errada', marcada: 'A', correta: 'B', analiseIA: 'Autópsia 1', autopsiaPendente: true, revisado: false },
+          { texto: 'Questão 2 errada', marcada: 'C', correta: 'D', analiseIA: 'Autópsia 2', revisado: false }
+        ]
+      }],
+      reviewConcepts: [
+        { id: 'rc0', sourceLogId: 'l1', sourceErrorIdx: 0, mastered: false, history: [] }
+      ]
+    }
+  });
+  const cliState = makeBaseState({
+    rev: 11,
+    localModifiedAt: '2026-11-30T16:10:00.000Z',
+    container: {
+      log: sandbox.state.log,
+      reviewConcepts: sandbox.state.reviewConcepts
+    }
+  });
+  const merged = resolveSyncState({
+    serverState: srvState,
+    clientState: cliState,
+    hasOfflineChanges: true,
+    baseRev: 11
+  });
+  const mergedErr0 = merged.state.bank.ed1.log[0].errors[0];
+  assert.equal(mergedErr0.removedFromCaderno, true);
+  assert.equal(mergedErr0.revisado, true);
+  assert.equal(mergedErr0.autopsiaPendente, false);
+  const mergedRc0 = merged.state.bank.ed1.reviewConcepts.find(c => c.id === 'rc0');
+  assert.equal(mergedRc0.removedFromCaderno, true);
+  assert.equal(mergedRc0.mastered, true);
+});

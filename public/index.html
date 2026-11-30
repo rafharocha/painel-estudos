@@ -7044,12 +7044,13 @@ Responda apenas com o JSON.`;
     function resolveSourceErrorForConcept(rc) {
       if (!rc) return null;
       if (rc.legacyErr) {
+        if (rc.legacyErr.removedFromCaderno) return null;
         return { err: rc.legacyErr, logId: rc.sourceLogId, idx: rc.sourceErrorIdx, date: rc.legacyDate };
       }
       if (rc.sourceLogId && rc.sourceErrorIdx != null) {
         const log = (state.log || []).find(l => l.id === rc.sourceLogId);
         const err = log && log.errors && log.errors[rc.sourceErrorIdx];
-        if (err) return { err, logId: log.id, idx: rc.sourceErrorIdx, date: log.date };
+        if (err && !err.removedFromCaderno) return { err, logId: log.id, idx: rc.sourceErrorIdx, date: log.date };
       }
       return null;
     }
@@ -7103,14 +7104,17 @@ Responda apenas com o JSON.`;
       const linkedSourceKeys = new Set();
 
       ensureReviewConceptsList().forEach(rc => {
-        if (!rc || !rc.id) return;
+        if (!rc || !rc.id || rc.removedFromCaderno) return;
         if (idSet && !idSet.has(rc.assuntoId)) return;
         if (rc.sourceLogId && rc.sourceErrorIdx != null) {
           linkedSourceKeys.add(`${rc.sourceLogId}|${rc.sourceErrorIdx}`);
+          const srcLog = (state.log || []).find(l => l.id === rc.sourceLogId);
+          const srcErr = srcLog && Array.isArray(srcLog.errors) ? srcLog.errors[rc.sourceErrorIdx] : null;
+          if (srcErr && srcErr.removedFromCaderno) return;
         }
         const status = AE.computeReviewConceptStatus(rc, todayISO);
         const src = resolveSourceErrorForConcept(rc);
-        const hasOriginalQuestion = Boolean(src && src.err && (src.err.enunciado || src.err.texto) && (Array.isArray(src.err.alternativas) ? src.err.alternativas.length > 0 : Boolean(src.err.texto)));
+        const hasOriginalQuestion = Boolean(src && src.err && !src.err.removedFromCaderno && (src.err.enunciado || src.err.texto) && (Array.isArray(src.err.alternativas) ? src.err.alternativas.length > 0 : Boolean(src.err.texto)));
         out.push({
           ...rc,
           srs: status,
@@ -7123,7 +7127,7 @@ Responda apenas com o JSON.`;
       (state.log || []).forEach(l => {
         if (idSet && !idSet.has(l.assuntoId)) return;
         (l.errors || []).forEach((e, idx) => {
-          if (e.mergedIntoSourceRef || e.revisado) return;
+          if (!e || e.mergedIntoSourceRef || e.removedFromCaderno || e.revisado) return;
           if (!e.enunciado && !e.texto && !e.link) return;
           const key = `${l.id}|${idx}`;
           if (linkedSourceKeys.has(key)) return;
@@ -7330,17 +7334,68 @@ Responda apenas com o JSON.`;
       return computeSrsStatus(err, log.date);
     }
 
+    function isErrorActiveInCaderno(e) {
+      return Boolean(e && !e.mergedIntoSourceRef && !e.removedFromCaderno);
+    }
+
     function getAllErrors() {
       const out = [];
       state.log.forEach(l => {
         (l.errors || []).forEach((e, idx) => {
-          if (e.mergedIntoSourceRef) return; // Evita duplicar ficha quando uma revisão é errada novamente em nova bateria
+          if (!isErrorActiveInCaderno(e)) return; // Evita duplicar revisão reincidente ou exibir questão removida
           if (!e.link && !e.marcada && !e.correta && !e.texto && !e.enunciado) return;
           const srs = computeSrsStatus(e, l.date);
           out.push({ logId: l.id, idx, date: l.date, materiaId: l.materiaId, assuntoId: l.assuntoId, ...e, srs });
         });
       });
       return out.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    // Marca a questão como removida do Caderno preservando índices de log.errors (seguro p/ SRS e sync multi-dispositivo)
+    function applyRemoveQuestionFromCaderno(logId, idx) {
+      const log = (state.log || []).find(l => l.id === logId);
+      if (!log || !Array.isArray(log.errors) || !log.errors[idx]) return false;
+      const nowIso = new Date().toISOString();
+      const err = log.errors[idx];
+      err.removedFromCaderno = true;
+      err.removedFromCadernoAt = nowIso;
+      err.revisado = true;
+      err.autopsiaPendente = false;
+      err.duvidasPendentes = [];
+
+      const concepts = ensureReviewConceptsList();
+      concepts.forEach(rc => {
+        if (!rc) return;
+        const matchPrimary = rc.sourceLogId === logId && Number(rc.sourceErrorIdx) === Number(idx);
+        const matchRef = Array.isArray(rc.sourceRefs) && rc.sourceRefs.some(r => r && r.logId === logId && Number(r.idx) === Number(idx));
+        if (matchPrimary || matchRef) {
+          rc.removedFromCaderno = true;
+          rc.mastered = true;
+          rc.updatedAt = nowIso;
+        }
+      });
+
+      const qKey = `${logId}|${idx}`;
+      if (nbEditingQuestionKey === qKey) nbEditingQuestionKey = null;
+      nbCollapsedQKeys.delete(qKey);
+      rebuildLogCadernoFromErrors(log);
+      return true;
+    }
+
+    function removeQuestionFromCaderno(logId, idx) {
+      const log = (state.log || []).find(l => l.id === logId);
+      if (!log || !Array.isArray(log.errors) || !log.errors[idx]) return;
+      const err = log.errors[idx];
+      const preview = truncate((err.enunciado || err.texto || 'Questão registrada').replace(/\s+/g, ' ').trim(), 120);
+      showConfirm(
+        `Remover esta questão do Caderno de Estudos?\n\n"${preview}"\n\nEla sairá do Caderno e da fila de revisões pendentes. O placar histórico da sessão no Dashboard não será alterado.`,
+        () => {
+          if (!applyRemoveQuestionFromCaderno(logId, idx)) return;
+          saveState();
+          renderAll();
+          showToast('Questão removida do Caderno de Estudos.', 'ok');
+        }
+      );
     }
 
     // extrai o código numérico da questão a partir do último segmento da URL do Gran Cursos
@@ -7398,7 +7453,7 @@ Responda apenas com o JSON.`;
     }
     // se essa sessão tem erros com conteúdo útil pra relatório (link, resposta, gabarito ou texto)
     function sessionHasReportableErrors(log) {
-      return (log.errors || []).some(e => e.link || e.marcada || e.correta || e.texto);
+      return (log.errors || []).some(e => isErrorActiveInCaderno(e) && (e.link || e.marcada || e.correta || e.texto || e.enunciado));
     }
     // monta o relatório de erros de uma sessão registrada, já no formato de prompt pronto
     // para colar em outra IA (tutor especialista), pedindo análise de padrão e explicação.
@@ -7406,7 +7461,7 @@ Responda apenas com o JSON.`;
       const log = state.log.find(l => l.id === logId);
       if (!log) return null;
       // guarda o índice original de cada erro para poder compará-lo com os demais registros
-      const errors = (log.errors || []).map((e, idx) => ({ e, idx })).filter(x => x.e.link || x.e.marcada || x.e.correta || x.e.texto);
+      const errors = (log.errors || []).map((e, idx) => ({ e, idx })).filter(x => isErrorActiveInCaderno(x.e) && (x.e.link || x.e.marcada || x.e.correta || x.e.texto || x.e.enunciado));
       if (errors.length === 0) return null;
       const aNome = state.assuntos.find(a => a.id === log.assuntoId);
       const assuntoLabel = aNome ? aNome.nome : materiaNome(log.materiaId);
@@ -7953,7 +8008,7 @@ ${questionsText}`;
         }
 
         if (detailLevel === 'enxuto') {
-          const errs = (l.errors || []).filter(e => e.texto || e.enunciado || e.marcada || e.correta);
+          const errs = (l.errors || []).filter(e => isErrorActiveInCaderno(e) && (e.texto || e.enunciado || e.marcada || e.correta));
           if (errs.length) {
             errs.forEach((e, i) => {
               const mentorSummary = extractMentorSummary(e.analiseIA, e.resumoMentor);
@@ -7974,7 +8029,7 @@ ${questionsText}`;
             if (sessionTakeaway) out += `  🎯 Síntese dos erros: ${sessionTakeaway}\n`;
           }
         } else if (detailLevel === 'completo') {
-          const errs = (l.errors || []).filter(e => e.texto || e.marcada || e.correta);
+          const errs = (l.errors || []).filter(e => isErrorActiveInCaderno(e) && (e.texto || e.enunciado || e.marcada || e.correta));
           if (errs.length) {
             out += `Erros da sessão (${errs.length}):\n`;
             errs.forEach((e, i) => {
@@ -8177,7 +8232,7 @@ ${questionsText}`;
             materiaNome(l.materiaId),
             aObj ? aObj.nome : '',
             l.caderno && l.caderno.analise || '',
-            ...(l.errors || []).map(e => `${e.texto || ''} ${e.comentario || ''} ${e.analiseIA || ''}`)
+            ...(l.errors || []).filter(isErrorActiveInCaderno).map(e => `${e.texto || ''} ${e.comentario || ''} ${e.analiseIA || ''}`)
           ].join(' '));
           return hay.includes(q);
         })
@@ -8268,7 +8323,7 @@ ${questionsText}`;
       const aNome = state.assuntos.find(a => a.id === l.assuntoId);
       const d = new Date(l.date);
       const pct = l.total ? Math.round((l.acertos / l.total) * 100) : 0;
-      const errs = (l.errors || []).filter(e => e.link || e.marcada || e.correta || e.texto);
+      const errs = (l.errors || []).filter(e => isErrorActiveInCaderno(e) && (e.link || e.marcada || e.correta || e.texto || e.enunciado));
       let out = `# ${aNome ? aNome.nome : materiaNome(l.materiaId)} — ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}\n\n`;
       out += `- **Edital:** ${activeEditalName()}\n- **Matéria:** ${materiaNome(l.materiaId)}\n`;
       out += `- **Resultado:** ${l.acertos}/${l.total} (${pct}%)${l.primeiroEstudo ? ' · primeiro estudo' : ''}\n- **Status:** ${CAD_LABEL[cadStatus(l)]}\n`;
@@ -8317,7 +8372,7 @@ ${questionsText}`;
     function cadCard(l, codeCounts) {
       const aNome = state.assuntos.find(a => a.id === l.assuntoId), d = new Date(l.date), st = cadStatus(l);
       const isEditing = cadEditingSessionIds.has(l.id);
-      const errs = (l.errors || []).map((e, idx) => ({ e, idx })).filter(x => x.e.link || x.e.marcada || x.e.correta || x.e.texto);
+      const errs = (l.errors || []).map((e, idx) => ({ e, idx })).filter(x => isErrorActiveInCaderno(x.e) && (x.e.link || x.e.marcada || x.e.correta || x.e.texto || x.e.enunciado));
       const analiseTxt = String((l.caderno && l.caderno.analise) || '').trim();
 
       const qs = errs.map(({ e, idx }, i) => {
@@ -8332,7 +8387,10 @@ ${questionsText}`;
               ${e.link ? `<a href="#" data-cadlink="${escapeAttr(e.link)}" style="color:var(--amber);">Abrir questão ↗</a>` : ''}
               ${renderSrsStepperHtml(srsSt)}
             </div>
-            <span class="nb-pill ${e.revisado ? 'ok' : 'err'}">${e.revisado ? '🏆 Dominada (25d)' : srsSt.label}</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="nb-pill ${e.revisado ? 'ok' : 'err'}">${e.revisado ? '🏆 Dominada (25d)' : srsSt.label}</span>
+              <button type="button" class="small danger" data-cadremoveq="${l.id}|${idx}" title="Remover esta questão do Caderno de Estudos">🗑️ Remover</button>
+            </div>
           </div>
           <div class="nb-qcard-body">
             ${qBodyText ? `<div class="nb-qcard-enunciado q-rich">${renderQuestionRichText(qBodyText)}</div>` : ''}
@@ -8685,6 +8743,7 @@ ${questionsText}`;
                       <input type="checkbox" data-nbrevcheck="${qKey}" ${e.revisado ? 'checked' : ''}> Dominada
                     </label>
                     <button type="button" class="small" data-nbtoggleqbtn="${qKey}">${isCollapsed ? '▼ Ler ficha' : '▲ Recolher'}</button>
+                    ${isCollapsed ? `<button type="button" class="small danger" data-nbremoveq="${qKey}" title="Remover esta questão do Caderno de Estudos">🗑️</button>` : ''}
                   </div>
                 </div>
                 ${isCollapsed ? `
@@ -8750,6 +8809,7 @@ ${questionsText}`;
                       <button class="small primary" data-nbgenqai="${qKey}">✨ ${e.analiseIA ? 'Regerar Autópsia IA desta Questão' : 'Gerar Autópsia IA desta Questão'}</button>
                       <button class="small" data-nbeditq="${qKey}">✏️ ${isEditingQ ? 'Fechar Edição' : 'Editar Comentário / Ficha'}</button>
                       <button class="small" data-nbcopyq="${qKey}">📋 Copiar Questão</button>
+                      <button type="button" class="small danger" data-nbremoveq="${qKey}" style="margin-left:auto;" title="Remover esta questão do Caderno de Estudos">🗑️ Remover do Caderno</button>
                     </div>
                   </div>
                 `}
@@ -8955,6 +9015,12 @@ ${questionsText}`;
           copyTextToClipboard(buildQuestionCopyText(l.errors[parseInt(idxStr, 10)]), btn);
         };
       });
+      page.querySelectorAll('[data-nbremoveq]').forEach(btn => {
+        btn.onclick = () => {
+          const [logId, idxStr] = btn.dataset.nbremoveq.split('|');
+          removeQuestionFromCaderno(logId, parseInt(idxStr, 10));
+        };
+      });
       page.querySelectorAll('[data-nbgenqai]').forEach(btn => {
         btn.onclick = async () => {
           const [logId, idxStr] = btn.dataset.nbgenqai.split('|');
@@ -9076,6 +9142,12 @@ ${questionsText}`;
         };
       });
       el.querySelectorAll('[data-cadai]').forEach(b => { b.onclick = () => analyzeLogWithAI(b.dataset.cadai, b); });
+      el.querySelectorAll('[data-cadremoveq]').forEach(b => {
+        b.onclick = () => {
+          const [logId, idxStr] = b.dataset.cadremoveq.split('|');
+          removeQuestionFromCaderno(logId, parseInt(idxStr, 10));
+        };
+      });
     }
 
     async function analyzeLogWithAI(logId, btn) {
@@ -9157,7 +9229,7 @@ ${questionsText}`;
           const aNome = state.assuntos.find(a => a.id === l.assuntoId);
           const hasReport = sessionHasReportableErrors(l);
           const isExpanded = expandedLogIds.has(l.id);
-          const errs = (l.errors || []).filter(e => e.link || e.marcada || e.correta || e.texto);
+          const errs = (l.errors || []).filter(e => isErrorActiveInCaderno(e) && (e.link || e.marcada || e.correta || e.texto || e.enunciado));
           const detailHtml = (hasReport && isExpanded) ? `
         <tr class="log-detail-row">
           <td colspan="7">
@@ -11021,7 +11093,7 @@ ${questionsText}`;
       state.log.forEach(l => {
         if (!idSet.has(l.assuntoId)) return;
         (l.errors || []).forEach((e, idx) => {
-          if (e.mergedIntoSourceRef) return;
+          if (!isErrorActiveInCaderno(e)) return;
           if (e.revisado) return;
           if (!e.texto && !e.enunciado && !e.link) return;
           const st = computeSrsStatus(e, l.date);
@@ -11824,7 +11896,7 @@ ${questionsText}`;
       const seenMat = new Set();
       (state.log || []).forEach(l => {
         (l.errors || []).forEach(e => {
-          if (!e || e.mergedIntoSourceRef) return;
+          if (!isErrorActiveInCaderno(e)) return;
           const hasPlayable = (Array.isArray(e.alternativas) && e.alternativas.length >= 2 && e.enunciado)
             || (String(e.texto || '').trim().length >= 20);
           if (!hasPlayable) return;
@@ -11844,7 +11916,7 @@ ${questionsText}`;
 
       (state.log || []).forEach(l => {
         (l.errors || []).forEach((e, idx) => {
-          if (!e || e.mergedIntoSourceRef) return;
+          if (!isErrorActiveInCaderno(e)) return;
           const aid = e.assuntoId || l.assuntoId;
           const inSub = Boolean(aid && assSet.has(aid));
           const inMat = Boolean(materiaId && l.materiaId === materiaId);
@@ -11964,112 +12036,6 @@ ${questionsText}`;
             <label class="flag-check" style="margin:0;">
               <input type="checkbox" id="simBankExpandMateria" ${simBankUiPrefs.expandToMateria ? 'checked' : ''}> Completar com outros subtópicos da matéria se faltar
             </label>
-            <label class="flag-check" style="margin:0;">
-              <input type="checkbox" id="simBankShuffleAlts" ${simBankUiPrefs.shuffleAlternatives ? 'checked' : ''}> Embaralhar alternativas (A–E)
-            </label>
-          </div>
-        </div>
-      `;
-
-      const toggleBtn = document.getElementById('btnToggleBankOpts');
-      if (toggleBtn) {
-        toggleBtn.onclick = () => {
-          simBankUiPrefs.optionsOpen = !simBankUiPrefs.optionsOpen;
-          renderSimBankStatusBar();
-        };
-      }
-      const modeSel = document.getElementById('simBankModeSelect');
-      if (modeSel) {
-        modeSel.onchange = () => {
-          simBankUiPrefs.mode = modeSel.value;
-        };
-      }
-      const expChk = document.getElementById('simBankExpandMateria');
-      if (expChk) {
-        expChk.onchange = () => {
-          simBankUiPrefs.expandToMateria = expChk.checked;
-          renderSimBankStatusBar();
-        };
-      }
-      const shufChk = document.getElementById('simBankShuffleAlts');
-      if (shufChk) {
-        shufChk.onchange = () => {
-          simBankUiPrefs.shuffleAlternatives = shufChk.checked;
-        };
-      }
-    }
-
-    async function refreshSimBankStats() {
-      const materiaId = document.getElementById('simMateriaSelect') ? document.getElementById('simMateriaSelect').value : '';
-      const assuntoIds = getSelectedSimAssuntoIds();
-      renderSimBankStatusBar();
-      if (!materiaId || !assuntoIds.length || isAppOffline()) return;
-
-      const reqSeq = ++simBankStatsReqSeq;
-      try {
-        const qs = new URLSearchParams({
-          editalId: state.activeEdital || 'default',
-          materiaId,
-          assuntoIds: assuntoIds.join(',')
-        });
-        const res = await fetch('/api/questions/stats?' + qs.toString());
-        if (!res.ok) return;
-        const data = await res.json();
-        if (reqSeq !== simBankStatsReqSeq || !data || !data.ok) return;
-
-        simBankStatsCache = {
-          ...(data.stats || {}),
-          tableMissing: Boolean(data.tableMissing),
-          loaded: true
-        };
-        renderSimBankStatusBar();
-
-        // Backfill automático e silencioso na primeira vez se o banco estiver vazio mas já houver erros no histórico
-        if (!simBankAutoBackfillDone && !data.tableMissing && (simBankStatsCache.totalEdital || 0) === 0) {
-          const hasAnyErrors = Object.values(state.bank || {}).some(c =>
-            Array.isArray(c && c.log) && c.log.some(l => Array.isArray(l && l.errors) && l.errors.length > 0)
-          );
-          if (hasAnyErrors) {
-            simBankAutoBackfillDone = true;
-            const bfRes = await fetch('/api/questions/backfill', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({})
-            });
-            if (bfRes.ok) {
-              const bfData = await bfRes.json();
-              if (bfData && bfData.ok && bfData.inserted > 0) {
-                refreshSimBankStats();
-              }
-            }
-          }
-        }
-      } catch {
-        // Ignora erro de rede ao consultar estatísticas
-      }
-    }
-
-    function scheduleSimBankStatsRefresh() {
-      if (simBankStatsTimer) clearTimeout(simBankStatsTimer);
-      renderSimBankStatusBar();
-      simBankStatsTimer = setTimeout(() => {
-        refreshSimBankStats();
-      }, 180);
-    }
-
-    async function showSimAiFallbackBox({ errorMessage, materiaId, assuntoIds, totalQtd, saveOnly, isValidationBattery }) {
-      const box = document.getElementById('simAiFallbackBox');
-      if (!box) return;
-
-      // Garante estatísticas atualizadas antes de exibir as opções de resgate
-      const localCounts = countLocalSavedQuestions(materiaId, assuntoIds);
-      let subCount = Math.max(simBankStatsCache.totalSubtopics || 0, localCounts.localSubtopics);
-      let matCount = Math.max(simBankStatsCache.totalMateria || 0, localCounts.localMateria);
-      if (!isAppOffline()) {
-        try {
-          const qs = new URLSearchParams({
-            editalId: state.activeEdital || 'default',
-            materiaId,
             assuntoIds: assuntoIds.join(',')
           });
           const r = await fetch('/api/questions/stats?' + qs.toString());
@@ -13314,8 +13280,13 @@ ${questionsText}`;
 
     function rebuildLogCadernoFromErrors(logEntry) {
       if (!logEntry || !Array.isArray(logEntry.errors)) return;
+      let visibleNum = 0;
       const analysesParts = logEntry.errors
-        .map((err, idx) => err && err.analiseIA ? `## Questão Errada #${idx + 1}\n\n${err.analiseIA}` : null)
+        .map(err => {
+          if (!isErrorActiveInCaderno(err)) return null;
+          visibleNum += 1;
+          return err.analiseIA ? `## Questão Errada #${visibleNum}\n\n${err.analiseIA}` : null;
+        })
         .filter(Boolean);
       if (analysesParts.length) {
         const prevStatus = (logEntry.caderno && logEntry.caderno.status) || 'rascunho';
@@ -13323,6 +13294,8 @@ ${questionsText}`;
           analise: analysesParts.join('\n\n---\n\n'),
           status: prevStatus
         };
+      } else if (logEntry.caderno && !sessionHasReportableErrors(logEntry)) {
+        delete logEntry.caderno;
       }
     }
 
@@ -13692,7 +13665,7 @@ ${questionsText}`;
         const concurso = logEntry.concurso || defaultConcurso;
 
         (logEntry.errors || []).forEach((errItem, errIdx) => {
-          if (!errItem) return;
+          if (!isErrorActiveInCaderno(errItem)) return;
           const assuntoNome = errItem.assunto || defaultAssunto;
           // 1. Autópsia pendente sempre vem ANTES das dúvidas da mesma questão para servir de contexto!
           if (errItem.autopsiaPendente && !errItem.analiseIA) {

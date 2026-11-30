@@ -478,7 +478,7 @@ export function extractBackfillQuestionsFromState(panelState, { nowIso = new Dat
       const banca = logEntry.banca || 'FGV';
 
       for (const err of (Array.isArray(logEntry.errors) ? logEntry.errors : [])) {
-        if (!err || err.mergedIntoSourceRef) continue;
+        if (!err || err.mergedIntoSourceRef || err.removedFromCaderno) continue;
         const parts = parseSavedErrorTextToParts(err);
         if (!parts) continue;
 
