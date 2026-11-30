@@ -12036,6 +12036,112 @@ ${questionsText}`;
             <label class="flag-check" style="margin:0;">
               <input type="checkbox" id="simBankExpandMateria" ${simBankUiPrefs.expandToMateria ? 'checked' : ''}> Completar com outros subtópicos da matéria se faltar
             </label>
+            <label class="flag-check" style="margin:0;">
+              <input type="checkbox" id="simBankShuffleAlts" ${simBankUiPrefs.shuffleAlternatives ? 'checked' : ''}> Embaralhar alternativas (A–E)
+            </label>
+          </div>
+        </div>
+      `;
+
+      const toggleBtn = document.getElementById('btnToggleBankOpts');
+      if (toggleBtn) {
+        toggleBtn.onclick = () => {
+          simBankUiPrefs.optionsOpen = !simBankUiPrefs.optionsOpen;
+          renderSimBankStatusBar();
+        };
+      }
+      const modeSel = document.getElementById('simBankModeSelect');
+      if (modeSel) {
+        modeSel.onchange = () => {
+          simBankUiPrefs.mode = modeSel.value;
+        };
+      }
+      const expChk = document.getElementById('simBankExpandMateria');
+      if (expChk) {
+        expChk.onchange = () => {
+          simBankUiPrefs.expandToMateria = expChk.checked;
+          renderSimBankStatusBar();
+        };
+      }
+      const shufChk = document.getElementById('simBankShuffleAlts');
+      if (shufChk) {
+        shufChk.onchange = () => {
+          simBankUiPrefs.shuffleAlternatives = shufChk.checked;
+        };
+      }
+    }
+
+    async function refreshSimBankStats() {
+      const materiaId = document.getElementById('simMateriaSelect') ? document.getElementById('simMateriaSelect').value : '';
+      const assuntoIds = getSelectedSimAssuntoIds();
+      renderSimBankStatusBar();
+      if (!materiaId || !assuntoIds.length || isAppOffline()) return;
+
+      const reqSeq = ++simBankStatsReqSeq;
+      try {
+        const qs = new URLSearchParams({
+          editalId: state.activeEdital || 'default',
+          materiaId,
+          assuntoIds: assuntoIds.join(',')
+        });
+        const res = await fetch('/api/questions/stats?' + qs.toString());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (reqSeq !== simBankStatsReqSeq || !data || !data.ok) return;
+
+        simBankStatsCache = {
+          ...(data.stats || {}),
+          tableMissing: Boolean(data.tableMissing),
+          loaded: true
+        };
+        renderSimBankStatusBar();
+
+        // Backfill automático e silencioso na primeira vez se o banco estiver vazio mas já houver erros no histórico
+        if (!simBankAutoBackfillDone && !data.tableMissing && (simBankStatsCache.totalEdital || 0) === 0) {
+          const hasAnyErrors = Object.values(state.bank || {}).some(c =>
+            Array.isArray(c && c.log) && c.log.some(l => Array.isArray(l && l.errors) && l.errors.length > 0)
+          );
+          if (hasAnyErrors) {
+            simBankAutoBackfillDone = true;
+            const bfRes = await fetch('/api/questions/backfill', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({})
+            });
+            if (bfRes.ok) {
+              const bfData = await bfRes.json();
+              if (bfData && bfData.ok && bfData.inserted > 0) {
+                refreshSimBankStats();
+              }
+            }
+          }
+        }
+      } catch {
+        // Ignora erro de rede ao consultar estatísticas
+      }
+    }
+
+    function scheduleSimBankStatsRefresh() {
+      if (simBankStatsTimer) clearTimeout(simBankStatsTimer);
+      renderSimBankStatusBar();
+      simBankStatsTimer = setTimeout(() => {
+        refreshSimBankStats();
+      }, 180);
+    }
+
+    async function showSimAiFallbackBox({ errorMessage, materiaId, assuntoIds, totalQtd, saveOnly, isValidationBattery }) {
+      const box = document.getElementById('simAiFallbackBox');
+      if (!box) return;
+
+      // Garante estatísticas atualizadas antes de exibir as opções de resgate
+      const localCounts = countLocalSavedQuestions(materiaId, assuntoIds);
+      let subCount = Math.max(simBankStatsCache.totalSubtopics || 0, localCounts.localSubtopics);
+      let matCount = Math.max(simBankStatsCache.totalMateria || 0, localCounts.localMateria);
+      if (!isAppOffline()) {
+        try {
+          const qs = new URLSearchParams({
+            editalId: state.activeEdital || 'default',
+            materiaId,
             assuntoIds: assuntoIds.join(',')
           });
           const r = await fetch('/api/questions/stats?' + qs.toString());
