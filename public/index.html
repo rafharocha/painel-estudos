@@ -446,6 +446,37 @@
       margin-top: 2px;
     }
 
+    .session-type-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      color: var(--text-dim);
+    }
+
+    .session-type-pill.rev {
+      background: rgba(242, 169, 59, 0.14);
+      border-color: rgba(242, 169, 59, 0.45);
+      color: var(--amber);
+    }
+
+    .session-type-pill.new {
+      background: rgba(106, 168, 216, 0.14);
+      border-color: rgba(106, 168, 216, 0.45);
+      color: #8cc5f2;
+    }
+
+    .session-type-pill.first {
+      background: rgba(124, 198, 134, 0.14);
+      border-color: rgba(124, 198, 134, 0.45);
+      color: var(--sage);
+    }
+
     .session-actions {
       display: flex;
       gap: 6px;
@@ -4098,6 +4129,7 @@
                     <label class="flag-check"><input type="checkbox" id="simIncludeRevs" checked> Incluir revisões vencidas nos primeiros slots</label>
                     <select id="simReviewMode" title="Escolha como as questões erradas vencidas voltam na bateria">
                       <option value="hybrid" selected>🔀 Híbrido 80/20 por Degrau: 1d original + 4d/10d/25d inédita IA</option>
+                      <option value="review_only">🎯 Apenas revisão de questões (100% revisões, sem novas)</option>
                       <option value="novel_only">✨ Somente inéditas sobre o erro (até 80% IA)</option>
                       <option value="exact_only">🔁 Somente questões erradas originais (até 80%)</option>
                     </select>
@@ -4341,6 +4373,18 @@
                   <div class="hint">Coloque <b>0</b> para notificar <b>apenas uma vez (no horário de início)</b>. Ex: com 30 min (início 08:00, término 10:00) → notifica às 08:00, 08:30, 09:00, 09:30 e 10:00.</div>
                 </div>
                 <div class="full">
+                  <label>Tipo de sessão</label>
+                  <select id="fTipo">
+                    <option value="hybrid">🔀 Híbrido 80/20 (Estudo + Revisões por Degrau — padrão)</option>
+                    <option value="review_only">🎯 Apenas revisão de questões (100% revisões, sem novas)</option>
+                    <option value="novel_only">✨ Somente inéditas sobre o erro (até 80% IA)</option>
+                    <option value="exact_only">🔁 Somente questões erradas originais (até 80%)</option>
+                    <option value="new_only">🆕 Apenas questões novas (sem revisões)</option>
+                    <option value="primeiro_estudo">🌱 Primeiro estudo (não entra na média)</option>
+                  </select>
+                  <div class="hint">Define automaticamente as opções da sessão quando você clicar em <b>✨ Resolver com IA</b>.</div>
+                </div>
+                <div class="full">
                   <label>Matéria</label>
                   <select id="fMateriaSelect"></select>
                 </div>
@@ -4371,8 +4415,9 @@
     "data": "2026-10-19",         // AAAA-MM-DD ou DD/MM/AAAA
     "hora": "08:00",              // início (aceita "8h30"; ou faixa "08:00-10:00")
     "fim": "10:00",               // opcional (padrão: igual ao início = 1 alerta)
-    "intervalo": 30,              // opcional, em minutos (padrão 30)
+    "intervalo": 30,              // opcional, em minutos (0 = só no início; padrão 30)
     "questoes": 10,               // opcional, por alerta (padrão 10)
+    "tipo": "hibrido",            // opcional: "hibrido" | "apenas_revisao" | "ineditas_erro" | "originais" | "apenas_novas" | "primeiro_estudo"
     "materia": "Direito Constitucional",   // opcional se o assunto for único
     "assunto": "Controle de Constitucionalidade"
     // ou vários: "assuntos": ["Assunto A", "Assunto B"]
@@ -6081,18 +6126,99 @@
         }
       }
     }
+    const SESSION_TYPE_META = {
+      hybrid: { value: 'hybrid', jsonKey: 'hibrido', label: '🔀 Híbrido 80/20 (Estudo + Revisões)', short: '🔀 Híbrido 80/20', badgeCls: '' },
+      review_only: { value: 'review_only', jsonKey: 'apenas_revisao', label: '🎯 Apenas revisão de questões (100%)', short: '🎯 Apenas revisão', badgeCls: 'rev' },
+      novel_only: { value: 'novel_only', jsonKey: 'ineditas_erro', label: '✨ Inéditas sobre o erro (até 80% IA)', short: '✨ Inéditas s/ erro', badgeCls: 'rev' },
+      exact_only: { value: 'exact_only', jsonKey: 'originais', label: '🔁 Questões erradas originais (até 80%)', short: '🔁 Originais erradas', badgeCls: 'rev' },
+      new_only: { value: 'new_only', jsonKey: 'apenas_novas', label: '🆕 Apenas questões novas (sem revisões)', short: '🆕 Apenas novas', badgeCls: 'new' },
+      primeiro_estudo: { value: 'primeiro_estudo', jsonKey: 'primeiro_estudo', label: '🌱 Primeiro estudo (não entra na média)', short: '🌱 1º estudo', badgeCls: 'first' }
+    };
+    const SESSION_TYPE_ALIASES = {
+      'hybrid': 'hybrid',
+      'hibrido': 'hybrid',
+      'hibrido 80 20': 'hybrid',
+      'hibrido 80/20': 'hybrid',
+      'padrao': 'hybrid',
+      'normal': 'hybrid',
+      'estudo': 'hybrid',
+      'misto': 'hybrid',
+      'estudo + revisao': 'hybrid',
+      'estudo e revisao': 'hybrid',
+      'review only': 'review_only',
+      'apenas revisao': 'review_only',
+      'apenas revisao de questoes': 'review_only',
+      'revisao': 'review_only',
+      'revisao de questoes': 'review_only',
+      'somente revisao': 'review_only',
+      'somente revisao de questoes': 'review_only',
+      'so revisao': 'review_only',
+      'so revisao de questoes': 'review_only',
+      '100 revisao': 'review_only',
+      '100% revisao': 'review_only',
+      'revisao pura': 'review_only',
+      'novel only': 'novel_only',
+      'ineditas erro': 'novel_only',
+      'ineditas sobre o erro': 'novel_only',
+      'somente ineditas erro': 'novel_only',
+      'somente ineditas sobre o erro': 'novel_only',
+      'revisao inedita': 'novel_only',
+      'revisoes ineditas': 'novel_only',
+      'exact only': 'exact_only',
+      'originais': 'exact_only',
+      'erradas originais': 'exact_only',
+      'questoes erradas originais': 'exact_only',
+      'somente originais': 'exact_only',
+      'somente erradas originais': 'exact_only',
+      'exatas': 'exact_only',
+      'new only': 'new_only',
+      'apenas novas': 'new_only',
+      'somente novas': 'new_only',
+      'novas': 'new_only',
+      'ineditas': 'new_only',
+      'apenas ineditas': 'new_only',
+      'somente ineditas': 'new_only',
+      'sem revisao': 'new_only',
+      'sem revisoes': 'new_only',
+      'primeiro estudo': 'primeiro_estudo',
+      'primeiro': 'primeiro_estudo',
+      '1 estudo': 'primeiro_estudo',
+      '1o estudo': 'primeiro_estudo',
+      '1º estudo': 'primeiro_estudo',
+      'first study': 'primeiro_estudo'
+    };
+    function parseSessionType(raw) {
+      if (raw === undefined || raw === null || String(raw).trim() === '') return { ok: true, tipo: 'hybrid' };
+      const key = normTxt(String(raw)).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const matched = SESSION_TYPE_ALIASES[key];
+      if (matched) return { ok: true, tipo: matched };
+      return { ok: false, error: `tipo inválido: "${raw}" (use "hibrido", "apenas_revisao", "ineditas_erro", "originais", "apenas_novas" ou "primeiro_estudo")` };
+    }
+    function normalizeSessionType(v) {
+      const parsed = parseSessionType(v);
+      return parsed.ok ? parsed.tipo : 'hybrid';
+    }
+    function sessionTypeBadgeHtml(tipo) {
+      const t = normalizeSessionType(tipo);
+      const meta = SESSION_TYPE_META[t] || SESSION_TYPE_META.hybrid;
+      const cls = meta.badgeCls ? ` ${meta.badgeCls}` : '';
+      return `<span class="session-type-pill${cls}" title="${escapeAttr(meta.label)}">${meta.short}</span>`;
+    }
+
     function fireAlert(info) {
       currentAlert = info;
       const { entry, container: c, edital } = info;
       const tag = state.editais.length > 1 ? `[${edital.nome}] ` : '';
       const titulo = `${tag}${materiaNomeIn(c, entry.materiaId)} — ${assuntoNomesIn(c, entry.assuntoIds)}`;
+      const tipoNorm = normalizeSessionType(entry.tipo);
+      const tipoSuffix = tipoNorm !== 'hybrid' ? ` · ${SESSION_TYPE_META[tipoNorm].short}` : '';
       document.getElementById('alertTitle').textContent = titulo;
-      document.getElementById('alertSub').textContent = `${entry.qtd} questões agora`;
+      document.getElementById('alertSub').textContent = `${entry.qtd} questões agora${tipoSuffix}`;
       showAlertUI();
       beep();
       sendBrowserNotification(
         '⏰ Hora de estudar!',
-        `${titulo} · ${entry.qtd} questões agora`,
+        `${titulo} · ${entry.qtd} questões agora${tipoSuffix}`,
         { tag: 'alerta-' + info.firedKey, requireInteraction: true, firedKey: info.firedKey }
       );
     }
@@ -6102,7 +6228,7 @@
         if (currentAlert.edital && currentAlert.edital.id !== state.activeEdital) {
           switchEdital(currentAlert.edital.id);
         }
-        openSimulatorForSession(currentAlert.entry.materiaId, currentAlert.entry.assuntoIds, currentAlert.entry.qtd);
+        openSimulatorForSession(currentAlert.entry.materiaId, currentAlert.entry.assuntoIds, currentAlert.entry.qtd, { tipo: currentAlert.entry.tipo });
         hideAlertUI();
       }
     };
@@ -6152,6 +6278,8 @@
       editingSessionId = null;
       setSessMode('manual');
       document.getElementById('fData').value = activeDate;
+      const fTipoEl = document.getElementById('fTipo');
+      if (fTipoEl) fTipoEl.value = 'hybrid';
       document.getElementById('fSave').textContent = 'Salvar sessão';
       document.getElementById('formPanel').classList.add('open');
     };
@@ -6167,6 +6295,8 @@
       document.getElementById('fHoraInicio').value = session.horaInicio;
       document.getElementById('fHoraFim').value = session.horaFim;
       document.getElementById('fIntervalo').value = session.intervalo;
+      const fTipoEl = document.getElementById('fTipo');
+      if (fTipoEl) fTipoEl.value = normalizeSessionType(session.tipo);
       document.getElementById('fMateriaSelect').value = session.materiaId;
       populateAssuntoChecks();
       document.querySelectorAll('#fAssuntoChecks input[type=checkbox]').forEach(cb => {
@@ -6187,6 +6317,8 @@
       const horaFim = document.getElementById('fHoraFim').value;
       const rawIntervalo = parseInt(document.getElementById('fIntervalo').value, 10);
       const intervalo = isNaN(rawIntervalo) ? 30 : Math.max(0, rawIntervalo);
+      const fTipoEl = document.getElementById('fTipo');
+      const tipo = normalizeSessionType(fTipoEl ? fTipoEl.value : 'hybrid');
       const data = document.getElementById('fData').value;
       if (!materiaId || assuntoIds.length === 0 || !horaInicio || !horaFim || !data) {
         showToast('Selecione a data, matéria, ao menos um assunto, hora de início e hora de término.');
@@ -6201,10 +6333,10 @@
       if (editingSessionId) {
         const idx = state.schedule.findIndex(s => s.id === editingSessionId);
         if (idx !== -1) {
-          state.schedule[idx] = { ...state.schedule[idx], data, horaInicio, horaFim, intervalo, materiaId, assuntoIds, qtd, url: result.url };
+          state.schedule[idx] = { ...state.schedule[idx], data, horaInicio, horaFim, intervalo, tipo, materiaId, assuntoIds, qtd, url: result.url };
         }
       } else {
-        state.schedule.push({ id: 's' + Date.now(), data, horaInicio, horaFim, intervalo, materiaId, assuntoIds, qtd, url: result.url });
+        state.schedule.push({ id: 's' + Date.now(), data, horaInicio, horaFim, intervalo, tipo, materiaId, assuntoIds, qtd, url: result.url });
       }
       state.schedule.sort((a, b) => a.data.localeCompare(b.data) || a.horaInicio.localeCompare(b.horaInicio));
       saveState();
@@ -6414,7 +6546,7 @@ Responda apenas com o JSON.`;
       if (mode === 'json') {
         document.getElementById('jsonEditalName').textContent = activeEditalName();
         const ta = document.getElementById('jsonInput');
-        if (!ta.placeholder) ta.placeholder = '[\n  { "data": "' + activeDate + '", "hora": "08:00", "materia": "Direito Constitucional", "assunto": "Controle de Constitucionalidade" }\n]';
+        if (!ta.placeholder) ta.placeholder = '[\n  { "data": "' + activeDate + '", "hora": "08:00", "tipo": "hibrido", "materia": "Direito Constitucional", "assunto": "Controle de Constitucionalidade" }\n]';
       }
     }
     function normTxt(s) {
@@ -6448,7 +6580,7 @@ Responda apenas com o JSON.`;
       if (h > 23 || m > 59) return null;
       return `${pad(h)}:${pad(m)}`;
     }
-    function sessionKey(s) { return [s.data, s.horaInicio, s.horaFim, s.materiaId, [...s.assuntoIds].sort().join(',')].join('|'); }
+    function sessionKey(s) { return [s.data, s.horaInicio, s.horaFim, s.materiaId, [...s.assuntoIds].sort().join(','), normalizeSessionType(s.tipo)].join('|'); }
 
     // transforma um item do JSON em sessão; devolve { errs: [...], session? }
     function resolveJsonItem(item) {
@@ -6485,6 +6617,10 @@ Responda apenas com o JSON.`;
         const n = Number(rawQtd);
         if (Number.isInteger(n) && n >= 1) qtd = n; else errs.push(`quantidade de questões inválida: "${rawQtd}"`);
       }
+      const rawTipo = pickField(item, ['tipo', 'tipoSessao', 'tipo_sessao', 'modo', 'type']);
+      const parsedTipo = parseSessionType(rawTipo);
+      if (!parsedTipo.ok) errs.push(parsedTipo.error);
+      const tipo = parsedTipo.ok ? parsedTipo.tipo : 'hybrid';
 
       const rawMat = pickField(item, ['materia', 'disciplina']);
       let materia = null;
@@ -6517,7 +6653,7 @@ Responda apenas com o JSON.`;
       if (errs.length) return { errs };
       const res = computeSessionUrl(assuntoIds);
       if (res.error) return { errs: [res.error] };
-      return { errs: [], session: { data, horaInicio, horaFim, intervalo, materiaId: materia.id, assuntoIds, qtd, url: res.url } };
+      return { errs: [], session: { data, horaInicio, horaFim, intervalo, tipo, materiaId: materia.id, assuntoIds, qtd, url: res.url } };
     }
 
     function parseJsonPlan(text) {
@@ -6557,7 +6693,7 @@ Responda apenas com o JSON.`;
       const time = s.horaFim === s.horaInicio ? s.horaInicio : `${s.horaInicio}–${s.horaFim}`;
       const freqLabel = Number(s.intervalo) === 0 ? 'só no início' : `a cada ${s.intervalo} min`;
       const note = r.status === 'dup' ? ' · <span style="color:var(--amber);">já existe, será ignorada</span>' : '';
-      return `<div class="json-row ${r.status}"><div class="jr-when">${when}<br>${time}</div><div class="jr-what"><b>${escapeHtml(materiaNome(s.materiaId))}</b> — ${escapeHtml(assuntoNomes(s.assuntoIds))}<div class="hint">${s.qtd} questões · ${freqLabel}${note}</div></div></div>`;
+      return `<div class="json-row ${r.status}"><div class="jr-when">${when}<br>${time}</div><div class="jr-what"><b>${escapeHtml(materiaNome(s.materiaId))}</b> — ${escapeHtml(assuntoNomes(s.assuntoIds))}${sessionTypeBadgeHtml(s.tipo)}<div class="hint">${s.qtd} questões · ${freqLabel}${note}</div></div></div>`;
     }
     function renderJsonPreview() {
       const out = document.getElementById('jsonPreview');
@@ -6590,38 +6726,57 @@ Responda apenas com o JSON.`;
       document.getElementById('jsonPreview').innerHTML = `<div class="json-msg okmsg">✔ ${added.length} ${added.length === 1 ? 'sessão adicionada' : 'sessões adicionadas'} ao edital "${escapeHtml(activeEditalName())}". Mostrando a semana de ${fmtDateShort(new Date(y, m - 1, d))}.${bad ? ` ${bad} item(ns) com problema ficaram de fora — corrija o JSON e confira de novo.` : ''}</div>`;
       if (!bad) document.getElementById('jsonInput').value = '';
     }
-    // texto para colar na IA: formato + exemplo com nomes reais + lista dos nomes válidos do catálogo
+    // texto enxuto para colar na IA: formato + exemplos com "tipo" (sem listar todos os assuntos do catálogo)
     function buildJsonTemplate() {
       const mat = state.materias.find(m => state.assuntos.some(a => a.materiaId === m.id));
-      if (!mat) return null;
-      const ass = state.assuntos.find(a => a.materiaId === mat.id);
-      const example = [{ data: activeDate, hora: '08:00', fim: '10:00', intervalo: 30, questoes: 10, materia: mat.nome, assunto: ass.nome }];
-      const catalog = state.materias.map(m => {
-        const nomes = state.assuntos.filter(a => a.materiaId === m.id).map(a => a.nome);
-        return nomes.length ? `- ${m.nome}: ${nomes.join(' | ')}` : null;
-      }).filter(Boolean).join('\n');
+      const ass = mat ? state.assuntos.find(a => a.materiaId === mat.id) : null;
+      const matEx = mat ? mat.nome : 'Direito Constitucional';
+      const assEx = ass ? ass.nome : 'Controle de Constitucionalidade';
+      const example = [
+        {
+          data: activeDate,
+          hora: '08:00',
+          fim: '10:00',
+          intervalo: 30,
+          questoes: 10,
+          tipo: 'hibrido',
+          materia: matEx,
+          assunto: assEx
+        },
+        {
+          data: activeDate,
+          hora: '19:00',
+          fim: '20:00',
+          intervalo: 0,
+          questoes: 10,
+          tipo: 'apenas_revisao',
+          materia: matEx,
+          assunto: assEx
+        }
+      ];
       return `Monte o meu plano de estudos da semana em JSON, uma sessão por item, neste formato:
 
 ${JSON.stringify(example, null, 2)}
 
 Regras:
 - "data" em AAAA-MM-DD e "hora" em HH:MM (24h).
-- "fim" (hora de término), "intervalo" (minutos entre os alertas) e "questoes" (por alerta) são opcionais.
+- "fim" (hora de término), "intervalo" (minutos entre os alertas; use 0 para notificar só no início), "questoes" (por alerta) e "tipo" são opcionais.
+- Valores aceitos em "tipo":
+  - "hibrido" (padrão: estudo + revisões 80/20 por degrau)
+  - "apenas_revisao" (100% revisão de questões, sem novas)
+  - "ineditas_erro" (somente inéditas sobre erros vencidos, até 80%)
+  - "originais" (somente questões erradas originais, até 80%)
+  - "apenas_novas" (somente questões novas, sem revisões)
+  - "primeiro_estudo" (primeiro contato com o assunto, não entra na média)
 - Para vários assuntos na mesma sessão, use "assuntos": ["Assunto A", "Assunto B"] (todos da mesma matéria).
-- Use EXATAMENTE estes nomes de matéria e assunto (edital "${activeEditalName()}"), separados por | em cada matéria:
-${catalog}
+- Use exatamente os nomes de matéria e assunto já cadastrados no edital "${activeEditalName()}".
 
 Responda apenas com o JSON.`;
     }
     document.getElementById('btnJsonCheck').onclick = renderJsonPreview;
     document.getElementById('btnJsonClose').onclick = () => document.getElementById('formPanel').classList.remove('open');
     document.getElementById('btnJsonTemplate').onclick = (e) => {
-      const text = buildJsonTemplate();
-      if (!text) {
-        document.getElementById('jsonPreview').innerHTML = '<div class="json-msg err">Cadastre pelo menos uma matéria com um assunto no Gerenciador para gerar o modelo.</div>';
-        return;
-      }
-      copyTextToClipboard(text, e.currentTarget);
+      copyTextToClipboard(buildJsonTemplate(), e.currentTarget);
     };
 
     function deleteSession(id) { state.schedule = state.schedule.filter(s => s.id !== id); saveState(); renderAll(); }
@@ -6698,8 +6853,8 @@ Responda apenas com o JSON.`;
     <div class="session-card">
       <div class="session-time">${s.horaInicio}–${s.horaFim}<span class="freq">${Number(s.intervalo) === 0 ? 'notifica só no início' : `a cada ${s.intervalo} min`}</span></div>
       <div class="session-body">
-        <div class="m">${materiaNome(s.materiaId)}</div>
-        <div class="a">${assuntoNomes(s.assuntoIds)}</div>
+        <div class="m">${escapeHtml(materiaNome(s.materiaId))}${sessionTypeBadgeHtml(s.tipo)}</div>
+        <div class="a">${escapeHtml(assuntoNomes(s.assuntoIds))}</div>
         <div class="q">${s.qtd} questões ${Number(s.intervalo) === 0 ? 'na sessão' : 'por notificação'}</div>
       </div>
       <div class="session-actions">
@@ -6714,7 +6869,7 @@ Responda apenas com o JSON.`;
       list.querySelectorAll('[data-sim]').forEach(b => {
         b.onclick = () => {
           const s = state.schedule.find(x => x.id === b.dataset.sim);
-          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd);
+          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd, { tipo: s.tipo });
         };
       });
       list.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const s = state.schedule.find(x => x.id === b.dataset.open); if (s) window.open(s.url, '_blank'); }; });
@@ -7652,17 +7807,17 @@ ${questionsText}`;
           const range = e.horaFim === e.horaInicio ? e.horaInicio : `${e.horaInicio}–${e.horaFim}`;
           return `
       <div class="unlogged-item">
-        <span>${escapeHtml(materiaNome(e.materiaId))} — ${escapeHtml(assuntoNomes(e.assuntoIds))} · ${range}</span>
+        <span>${escapeHtml(materiaNome(e.materiaId))} — ${escapeHtml(assuntoNomes(e.assuntoIds))} · ${range}${sessionTypeBadgeHtml(e.tipo)}</span>
         <div style="display:flex;gap:6px;">
-          <button class="small primary" data-simresult="${e.materiaId}|${(e.assuntoIds || []).join(',')}|${e.qtd}">✨ Resolver com IA</button>
+          <button class="small primary" data-simresult="${e.materiaId}|${(e.assuntoIds || []).join(',')}|${e.qtd}|${normalizeSessionType(e.tipo)}">✨ Resolver com IA</button>
           <button class="small" data-fillresult="${e.materiaId}|${e.assuntoIds[0] || ''}">Registrar manual</button>
         </div>
       </div>`;
         }).join('');
       el.querySelectorAll('[data-simresult]').forEach(b => {
         b.onclick = () => {
-          const [mId, aIdsStr, qtd] = b.dataset.simresult.split('|');
-          openSimulatorForSession(mId, aIdsStr ? aIdsStr.split(',') : [], parseInt(qtd, 10) || 5);
+          const [mId, aIdsStr, qtd, tipo] = b.dataset.simresult.split('|');
+          openSimulatorForSession(mId, aIdsStr ? aIdsStr.split(',') : [], parseInt(qtd, 10) || 5, { tipo });
         };
       });
       el.querySelectorAll('[data-fillresult]').forEach(b => {
@@ -7692,8 +7847,8 @@ ${questionsText}`;
     <div class="session-card">
       <div class="session-time">${s.horaInicio}–${s.horaFim}<span class="freq">${Number(s.intervalo) === 0 ? 'notifica só no início' : `a cada ${s.intervalo} min`}</span></div>
       <div class="session-body">
-        <div class="m">${materiaNome(s.materiaId)}</div>
-        <div class="a">${assuntoNomes(s.assuntoIds)}</div>
+        <div class="m">${escapeHtml(materiaNome(s.materiaId))}${sessionTypeBadgeHtml(s.tipo)}</div>
+        <div class="a">${escapeHtml(assuntoNomes(s.assuntoIds))}</div>
         <div class="q">${s.qtd} questões ${Number(s.intervalo) === 0 ? 'na sessão' : 'por notificação'}</div>
       </div>
       <div class="session-actions">
@@ -7705,7 +7860,7 @@ ${questionsText}`;
       el.querySelectorAll('[data-todaysim]').forEach(b => {
         b.onclick = () => {
           const s = state.schedule.find(x => x.id === b.dataset.todaysim);
-          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd);
+          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd, { tipo: s.tipo });
         };
       });
       el.querySelectorAll('[data-todayopen]').forEach(b => {
@@ -10963,12 +11118,27 @@ ${questionsText}`;
       return Array.from(document.querySelectorAll('#simAssuntoChecks input[type=checkbox]:checked')).map(cb => cb.value);
     }
 
+    function syncSimReviewModeUI() {
+      const reviewModeEl = document.getElementById('simReviewMode');
+      const includeRevsEl = document.getElementById('simIncludeRevs');
+      if (!reviewModeEl || !includeRevsEl) return;
+      const isReviewOnly = reviewModeEl.value === 'review_only';
+      if (isReviewOnly) {
+        includeRevsEl.checked = true;
+        includeRevsEl.disabled = true;
+        if (includeRevsEl.parentElement) includeRevsEl.parentElement.style.opacity = '0.72';
+      } else {
+        includeRevsEl.disabled = false;
+        if (includeRevsEl.parentElement) includeRevsEl.parentElement.style.opacity = '';
+      }
+    }
+
     function buildCurrentBatterySlotPlan({ isValidationBattery = false } = {}) {
       const assuntoIds = getSelectedSimAssuntoIds();
       const totalQtd = Math.max(1, Math.min(20, parseInt(document.getElementById('simTotalQtd').value, 10) || 5));
-      const includeRevs = document.getElementById('simIncludeRevs').checked;
       const reviewModeEl = document.getElementById('simReviewMode');
       const reviewMode = reviewModeEl ? reviewModeEl.value : 'hybrid';
+      const includeRevs = reviewMode === 'review_only' ? true : document.getElementById('simIncludeRevs').checked;
       const primaryId = assuntoIds[0] || '';
       const masteryMap = {};
       assuntoIds.forEach(id => { masteryMap[id] = getSubtopicMastery(id); });
@@ -11128,8 +11298,18 @@ ${questionsText}`;
         }
       }
 
+      if (plan.reviewMode === 'review_only' && plan.slots.length === 0) {
+        box.innerHTML = `<div class="sim-rev-banner" style="border-color:rgba(242,169,59,0.5);">
+          <b>🎯 Modo Apenas Revisão de Questões:</b> não há erros, chutes ou dúvidas pendentes na fila de revisão deste(s) subtópico(s).<br>
+          <span class="hint">Você pode clicar em <b>🗄️ Montar do Banco</b> abaixo para revisar questões já respondidas, ou trocar o tipo da sessão acima.</span>
+        </div>`;
+        scheduleSimBankStatsRefresh();
+        return;
+      }
+
       if (!dueReviewConcepts.length && !plan.errorReinforcementCount) {
         box.innerHTML = `<div class="hint" style="margin-top:6px;">✅ Nenhum conceito vencido na fila de revisão deste(s) subtópico(s). A IA gerará <b>${plan.totalQtd}</b> questão(ões) inédita(s) seguindo exatamente a Matriz N1–N5 acima.</div>`;
+        scheduleSimBankStatsRefresh();
         return;
       }
 
@@ -11158,20 +11338,25 @@ ${questionsText}`;
         parts.push(`<b>${plan.novelReviewCount}</b> <b>revisão(ões) inédita(s) IA</b> (4d/10d/25d/dúvida)`);
       }
       if (plan.errorReinforcementCount > 0) {
-        parts.push(`<b>${plan.errorReinforcementCount}</b> reforço(s) inédito(s) de erros anteriores`);
+        parts.push(plan.reviewMode === 'review_only'
+          ? `<b>${plan.errorReinforcementCount}</b> revisão(ões) antecipada(s) de erros ainda não vencidos`
+          : `<b>${plan.errorReinforcementCount}</b> reforço(s) inédito(s) de erros anteriores`);
       }
       if (newRegularCount > 0) {
         parts.push(`<b>${newRegularCount}</b> inédita(s) nova(s) calibrada(s) N1–N5`);
       }
-      const revPct = plan.totalQtd > 0 ? Math.round((plan.activeReviewCount / plan.totalQtd) * 100) : 0;
+      const revPct = plan.totalQtd > 0 ? Math.round(((plan.activeReviewCount + (plan.reviewMode === 'review_only' ? plan.errorReinforcementCount : 0)) / plan.totalQtd) * 100) : 0;
       const drainForecast = plan.pendingDueTotal > 0
         ? (plan.remainingDueAfterBattery === 0
           ? `🎉 <b>Zera toda a fila vencida</b> deste subtópico se acertar com Certeza!`
           : `📉 <b>Drenagem da fila:</b> acertando as revisões com Certeza, suas pendências caem de <b>${plan.pendingDueTotal} → ${plan.remainingDueAfterBattery}</b>!`)
         : '';
+      const bannerTitle = plan.reviewMode === 'review_only'
+        ? `🎯 Apenas Revisão de Questões (100% revisão · ${plan.totalQtd}q${plan.requestedQtd && plan.totalQtd < plan.requestedQtd ? ` de ${plan.requestedQtd} pedidas` : ''} · 0 novas):`
+        : `🧹 Drenagem de Revisões (${revPct}% revisão / ${100 - revPct}% novas · ${dueReviewConcepts.length} vencida(s) na fila):`;
       box.innerHTML = `
         <div class="sim-rev-banner">
-          <b>🧹 Drenagem de Revisões (${revPct}% revisão / ${100 - revPct}% novas · ${dueReviewConcepts.length} vencida(s) na fila):</b><br>
+          <b>${bannerTitle}</b><br>
           👉 Na sua bateria de <b>${plan.totalQtd}q</b>: ${parts.join(' + ')}.
           ${drainForecast ? `<div style="margin-top:4px;font-size:12.5px;color:var(--sage);">${drainForecast}</div>` : ''}
           <div class="hint" style="margin-top:4px;">Erros selecionados com aderência à <b>Matriz N1–N5</b> do seu nível (atrasos ≥3d têm prioridade). Ao acertar com <b>Certeza</b>, avançam automaticamente em <b>1d → 4d → 10d → 25d → 🏆</b>!</div>${warmupLine}
@@ -11184,7 +11369,7 @@ ${questionsText}`;
     document.getElementById('simTotalQtd').addEventListener('input', () => { pendingValidationBatteryFlag = false; updateSimRevisionPreview(); });
     document.getElementById('simIncludeRevs').addEventListener('change', updateSimRevisionPreview);
     const simReviewModeEl = document.getElementById('simReviewMode');
-    if (simReviewModeEl) simReviewModeEl.addEventListener('change', updateSimRevisionPreview);
+    if (simReviewModeEl) simReviewModeEl.addEventListener('change', () => { syncSimReviewModeUI(); updateSimRevisionPreview(); });
     document.querySelectorAll('#simQtdPills [data-setqtd]').forEach(btn => {
       btn.onclick = () => {
         document.getElementById('simTotalQtd').value = btn.dataset.setqtd;
@@ -11210,9 +11395,38 @@ ${questionsText}`;
           cb.parentElement.classList.toggle('checked', cb.checked);
         });
       }
-      const clampedQtd = Math.max(5, Math.min(20, Number(qtd) || 5));
+      const clampedQtd = Math.max(1, Math.min(20, Number(qtd) || 5));
       document.getElementById('simTotalQtd').value = clampedQtd;
-      document.getElementById('simIncludeRevs').checked = true;
+      const sessionTipo = normalizeSessionType(opts && opts.tipo);
+      const revModeEl = document.getElementById('simReviewMode');
+      const incRevsEl = document.getElementById('simIncludeRevs');
+      const primEl = document.getElementById('simPrimeiro');
+      if (sessionTipo === 'review_only') {
+        if (revModeEl) revModeEl.value = 'review_only';
+        if (incRevsEl) incRevsEl.checked = true;
+        if (primEl) primEl.checked = false;
+      } else if (sessionTipo === 'novel_only') {
+        if (revModeEl) revModeEl.value = 'novel_only';
+        if (incRevsEl) incRevsEl.checked = true;
+        if (primEl) primEl.checked = false;
+      } else if (sessionTipo === 'exact_only') {
+        if (revModeEl) revModeEl.value = 'exact_only';
+        if (incRevsEl) incRevsEl.checked = true;
+        if (primEl) primEl.checked = false;
+      } else if (sessionTipo === 'new_only') {
+        if (revModeEl) revModeEl.value = 'hybrid';
+        if (incRevsEl) incRevsEl.checked = false;
+        if (primEl) primEl.checked = false;
+      } else if (sessionTipo === 'primeiro_estudo') {
+        if (revModeEl) revModeEl.value = 'hybrid';
+        if (incRevsEl) incRevsEl.checked = false;
+        if (primEl) primEl.checked = true;
+      } else {
+        if (revModeEl) revModeEl.value = 'hybrid';
+        if (incRevsEl) incRevsEl.checked = true;
+        if (primEl) primEl.checked = false;
+      }
+      syncSimReviewModeUI();
       updateSimRevisionPreview();
       document.getElementById('simSetupPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -12011,6 +12225,11 @@ ${questionsText}`;
       const { plan } = buildCurrentBatterySlotPlan({ isValidationBattery: Boolean(isValidationBattery || pendingValidationBatteryFlag) });
       pendingValidationBatteryFlag = false;
 
+      if (source !== 'bank' && plan.reviewMode === 'review_only' && (!plan.slots || plan.slots.length === 0)) {
+        showToast('Não há questões/erros pendentes na fila de revisão deste(s) subtópico(s). Use "🗄️ Montar do Banco" ou altere o tipo da sessão.');
+        return;
+      }
+
       const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
       const ed = state.editais.find(e => e.id === state.activeEdital) || {};
       const banca = (ed.banca || '').trim() || 'FGV';
@@ -12065,7 +12284,7 @@ ${questionsText}`;
           batteryFromBankMeta = drawnRes.meta;
         } else if (offlineNow) {
           // Modo offline: fallback gracioso com questões salvas (revisões pendentes + histórico local)
-          const revs = includeRevs ? getSubjectReviewQuestions(assuntoIds).slice(0, totalQtd) : [];
+          const revs = (includeRevs || plan.reviewMode === 'review_only') ? getSubjectReviewQuestions(assuntoIds).slice(0, totalQtd) : [];
           combined = revs.map(r => ({
             ...r,
             nivel: AE.formatQuestionLevel(r.nivel || 2),
@@ -12074,7 +12293,7 @@ ${questionsText}`;
             isExactReview: true,
             isReview: true
           }));
-          if (combined.length < totalQtd) {
+          if (combined.length < totalQtd && plan.reviewMode !== 'review_only') {
             const excludeTexts = new Set(combined.map(q => normTxt(q.enunciado || '').slice(0, 160)).filter(Boolean));
             const extraLocal = collectLocalFallbackQuestions({
               materiaId,
@@ -12088,7 +12307,9 @@ ${questionsText}`;
             combined = [...combined, ...extraLocal];
           }
           if (!combined.length) {
-            throw new Error('Sem internet e sem questões salvas para este subtópico. Abra uma bateria em "Baterias Salvas" ou conecte-se à internet.');
+            throw new Error(plan.reviewMode === 'review_only'
+              ? 'Sem internet e sem revisões originais salvas para este subtópico. Use "🗄️ Montar do Banco" ou conecte-se à internet.'
+              : 'Sem internet e sem questões salvas para este subtópico. Abra uma bateria em "Baterias Salvas" ou conecte-se à internet.');
           }
           showToast(`Modo offline: montando bateria com ${combined.length} questão(ões) salvas.`, 'ok');
         } else {
@@ -12285,12 +12506,13 @@ ${questionsText}`;
             <br><span class="hint">Matriz N1–N5: ${distTxt}${shufCount ? ` · 🔀 ${shufCount} com alternativas embaralhadas` : ''} · Comentários do professor já inclusos.</span>
           `;
         } else {
+          const totalRevInBattery = combined.filter(x => x.isReview || x.isActiveReview || x.isErrorReinforcement).length;
           document.getElementById('simReadyTitle').textContent = plan.isValidationBattery
             ? '🛡️ Bateria de Validação de Manutenção Pronta!'
-            : '✅ Bateria Calibrada Pronta!';
+            : (plan.reviewMode === 'review_only' ? '🎯 Bateria de Revisão Pronta!' : '✅ Bateria Calibrada Pronta!');
           document.getElementById('simReadySub').innerHTML = `
             Sua bateria <b>${escapeHtml(plan.compositionMode)}</b> de <b>${combined.length} questão(ões)</b> de <b>${escapeHtml(matNome)}</b> (${escapeHtml(assNomes.join(', '))}) no padrão <b>${escapeHtml(banca)}</b> está pronta!
-            <br><span class="hint">Matriz N1–N5: ${distTxt}${revCount ? ` · ${revCount} revisão(ões) ativa(s) inédita(s) nos primeiros slots` : ''}${bankCount ? ` · ${bankCount} do banco` : ''} · Lembre de marcar <b>Certeza / Dúvida / Chute</b> antes do gabarito.</span>
+            <br><span class="hint">Matriz N1–N5: ${distTxt}${totalRevInBattery ? ` · ${totalRevInBattery} revisão(ões) na bateria` : ''}${bankCount ? ` · ${bankCount} do banco` : ''} · Lembre de marcar <b>Certeza / Dúvida / Chute</b> antes do gabarito.</span>
             ${plan.frustrationDropApplied ? '<br><span style="color:var(--amber);font-size:12.5px;">🛡️ Trava de Frustração ativa: dificuldade reduzida em 1 degrau nesta bateria.</span>' : ''}
             ${auditBadge}
           `;

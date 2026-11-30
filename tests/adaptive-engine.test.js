@@ -321,3 +321,83 @@ test('Decaimento Temporal em Manutenção (>15d perde 5 pts/dia até piso 750) e
   assert.equal(restored.nextState.decayStatus, 'ok');
   assert.equal(restored.nextState.maintenancePeakScore, null);
 });
+
+test('Modo Apenas Revisão (review_only): 100% revisões sem gerar questões novas regulares', () => {
+  const due6 = Array.from({ length: 6 }, (_, i) => ({
+    id: `rc_due_${i}`,
+    assuntoId: 'a1',
+    conceitoChave: `Conceito vencido ${i + 1}`,
+    targetLevel: i < 3 ? 1 : 2,
+    srsStage: i < 2 ? 0 : 1,
+    hasOriginalQuestion: true,
+    srs: { diffDays: 2, due: true, overdue: true },
+    mastered: false
+  }));
+  const past3 = Array.from({ length: 3 }, (_, i) => ({
+    id: `rc_past_${i}`,
+    assuntoId: 'a1',
+    conceitoChave: `Conceito pendente futuro ${i + 1}`,
+    targetLevel: 2,
+    srsStage: i === 0 ? 0 : 1,
+    hasOriginalQuestion: true,
+    srs: { diffDays: -2, due: false, overdue: false },
+    mastered: false
+  }));
+
+  // 1) Com 6 revisões vencidas pedindo 5q -> 5/5 (100% revisão, 0 novas, compositionMode = apenas_revisao)
+  const plan5 = planBatterySlots({
+    totalQtd: 5,
+    primaryAssuntoId: 'a1',
+    selectedAssuntoIds: ['a1'],
+    subtopicMasteryMap: { a1: { ...createDefaultSubtopicMastery(), score: 200, level: 1 } },
+    dueReviewConcepts: due6,
+    pastErrorConcepts: past3,
+    reviewMode: 'review_only',
+    todayISO: '2026-11-20'
+  });
+  assert.equal(plan5.reviewMode, 'review_only');
+  assert.equal(plan5.compositionMode, 'apenas_revisao');
+  assert.equal(plan5.requestedQtd, 5);
+  assert.equal(plan5.totalQtd, 5);
+  assert.equal(plan5.slots.length, 5);
+  assert.equal(plan5.activeReviewCount, 5);
+  assert.equal(plan5.errorReinforcementCount, 0);
+  assert.equal(plan5.newQuestionsCount, 0);
+  assert.equal(plan5.remainingDueAfterBattery, 1);
+  assert.equal(plan5.slots.every(s => s.isActiveReview && Boolean(s.reviewConceptId)), true);
+
+  // 2) Pedindo 12q com 6 vencidas + 3 pendentes futuras -> 9 revisões no total (6 vencidas + 3 antecipadas), 0 novas!
+  const plan12 = planBatterySlots({
+    totalQtd: 12,
+    primaryAssuntoId: 'a1',
+    selectedAssuntoIds: ['a1'],
+    subtopicMasteryMap: { a1: { ...createDefaultSubtopicMastery(), score: 200, level: 1 } },
+    dueReviewConcepts: due6,
+    pastErrorConcepts: past3,
+    reviewMode: 'review_only',
+    todayISO: '2026-11-20'
+  });
+  assert.equal(plan12.requestedQtd, 12);
+  assert.equal(plan12.totalQtd, 9);
+  assert.equal(plan12.slots.length, 9);
+  assert.equal(plan12.activeReviewCount, 6);
+  assert.equal(plan12.errorReinforcementCount, 3);
+  assert.equal(plan12.newQuestionsCount, 0);
+  assert.equal(plan12.remainingDueAfterBattery, 0);
+  assert.equal(plan12.slots.some(s => s.origin === 'new'), false);
+
+  // 3) Sem nenhum erro/revisão pendente -> 0 slots (não gera questões novas)
+  const planEmpty = planBatterySlots({
+    totalQtd: 5,
+    primaryAssuntoId: 'a1',
+    selectedAssuntoIds: ['a1'],
+    subtopicMasteryMap: { a1: { ...createDefaultSubtopicMastery(), score: 200, level: 1 } },
+    dueReviewConcepts: [],
+    pastErrorConcepts: [],
+    reviewMode: 'review_only',
+    todayISO: '2026-11-20'
+  });
+  assert.equal(planEmpty.totalQtd, 0);
+  assert.equal(planEmpty.slots.length, 0);
+  assert.equal(planEmpty.newQuestionsCount, 0);
+});

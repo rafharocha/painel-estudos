@@ -477,8 +477,8 @@
     todayISO
   } = {}) {
     const qtd = clamp(Math.round(Number(totalQtd) || 5), 1, 25);
-    const mode = ['hybrid', 'novel_only', 'exact_only'].includes(reviewMode) ? reviewMode : 'hybrid';
-    const isCompleteBattery = qtd >= BATTERY_MIN_SIZE && qtd <= BATTERY_MAX_SIZE;
+    const mode = ['hybrid', 'novel_only', 'exact_only', 'review_only'].includes(reviewMode) ? reviewMode : 'hybrid';
+    const isReviewOnly = mode === 'review_only';
     const subIds = Array.isArray(selectedAssuntoIds) && selectedAssuntoIds.length
       ? selectedAssuntoIds.slice()
       : (primaryAssuntoId ? [primaryAssuntoId] : []);
@@ -497,12 +497,15 @@
     const slots = [];
     const usedConceptIds = new Set();
 
-    // 1. Drenagem de Revisões 80/20 alinhada à Matriz N1-N5:
-    // - Até 80% da bateria (mínimo 1 questão reservada para inédita nova quando qtd >= 2) para zerar a fila vencida.
-    // - Modo Híbrido (Opção A): degrau 1d volta como questão original exata; degraus 4d/10d/25d e 3d Dúvida voltam como inéditas da IA.
-    const reviewBudget = qtd >= 2
-      ? Math.min(qtd - 1, Math.floor(qtd * ACTIVE_REVIEW_MAX_RATIO))
-      : Math.min(qtd, 1);
+    // 1. Drenagem de Revisões alinhada à Matriz N1-N5:
+    // - Modo Apenas Revisão (review_only): 100% dos slots dedicados a revisões (0 questões novas regulares).
+    // - Demais modos (80/20): até 80% da bateria (mínimo 1 questão reservada para inédita nova quando qtd >= 2).
+    // - Modo Híbrido / Apenas Revisão (por Degrau): 1d volta como questão original exata; 4d/10d/25d e 3d Dúvida voltam como inéditas da IA.
+    const reviewBudget = isReviewOnly
+      ? qtd
+      : (qtd >= 2
+        ? Math.min(qtd - 1, Math.floor(qtd * ACTIVE_REVIEW_MAX_RATIO))
+        : Math.min(qtd, 1));
 
     const eligibleDueAll = (Array.isArray(dueReviewConcepts) ? dueReviewConcepts : [])
       .filter(c => c && !c.mastered && (!subIds.length || subIds.includes(c.assuntoId)));
@@ -544,9 +547,46 @@
 
     const totalActiveReviewsPicked = exactReviewCount + novelReviewCount;
 
-    // 2. Nível 2 (Intermediário): se houve menos de 20% de revisões vencidas, completa até 20% com erros anteriores não vencidos
+    // 2. Reforço de erros anteriores não vencidos:
+    // - Em review_only: se faltarem vagas para atingir qtd, antecipa revisões de erros pendentes ainda não vencidos (sem gerar novas regulares).
+    // - Em Nível 2 (Intermediário): se houve menos de 20% de revisões vencidas, completa até 20% com erros anteriores não vencidos.
     let errorReinforcementCount = 0;
-    if (!isValidationBattery && effectiveLevel === 2) {
+    if (isReviewOnly) {
+      const extraNeeded = Math.max(0, qtd - slots.length);
+      if (extraNeeded > 0) {
+        const eligiblePast = (Array.isArray(pastErrorConcepts) ? pastErrorConcepts : [])
+          .filter(c => c && !c.mastered && !usedConceptIds.has(c.id) && (!subIds.length || subIds.includes(c.assuntoId)));
+        if (eligiblePast.length > 0) {
+          const extraPicked = pickReviewsAlignedToMatrix({
+            candidates: eligiblePast,
+            maxSlots: extraNeeded,
+            targetCounts: remainingQuota,
+            mode: 'review_only',
+            effectiveLevel
+          });
+          extraPicked.picked.forEach(({ concept: rc, isExactReview, assignedNivel }) => {
+            usedConceptIds.add(rc.id);
+            errorReinforcementCount++;
+            if (remainingQuota[assignedNivel] > 0) remainingQuota[assignedNivel] -= 1;
+            slots.push({
+              slotIndex: slots.length,
+              assuntoId: rc.assuntoId || primaryId,
+              nivel: assignedNivel,
+              isActiveReview: false,
+              isExactReview,
+              isErrorReinforcement: true,
+              reviewConceptId: rc.id,
+              conceitoChave: rc.conceitoChave || '',
+              errorReasonType: rc.errorReasonType || '',
+              errorReasonNote: rc.errorReasonNote || '',
+              origin: rc.origin || 'error',
+              srsStage: Number(rc.srsStage) || 0,
+              pastEnunciadoSnippet: rc.pastEnunciadoSnippet || ''
+            });
+          });
+        }
+      }
+    } else if (!isValidationBattery && effectiveLevel === 2) {
       const targetErrorSlots = Math.round(qtd * 0.20);
       const extraNeeded = Math.max(0, targetErrorSlots - totalActiveReviewsPicked);
       if (extraNeeded > 0) {
@@ -576,63 +616,70 @@
       }
     }
 
-    // 3. Slots regulares (20%+ inéditas novas) preenchendo as vagas restantes da Matriz N1-N5
-    const remainingTotal = Math.max(0, qtd - slots.length);
-    const levelOrder = ['N1', 'N2', 'N3', 'N4', 'N5'];
-    const regularLevels = [];
-
-    // Primeiro consome as vagas ainda abertas em remainingQuota (priorizando níveis com maior déficit na Matriz)
-    const openCopy = { ...remainingQuota };
-    while (regularLevels.length < remainingTotal) {
-      const openKeys = levelOrder.filter(k => openCopy[k] > 0);
-      if (!openKeys.length) break;
-      openKeys.sort((a, b) => (openCopy[b] - openCopy[a]) || ((pctMap[b] || 0) - (pctMap[a] || 0)));
-      const pickKey = openKeys[0];
-      regularLevels.push(pickKey);
-      openCopy[pickKey] -= 1;
-    }
-
-    // Se ainda faltar alguma vaga (caso revisões tenham extrapolado a cota de algum nível), completa via Hamilton
-    if (regularLevels.length < remainingTotal) {
-      const extraCounts = distributeCountsHamilton(remainingTotal - regularLevels.length, pctMap);
-      levelOrder.forEach(lvl => {
-        for (let i = 0; i < extraCounts[lvl]; i++) regularLevels.push(lvl);
-      });
-    }
-
-    // Mantém ordenação crescente de dificuldade (N1 -> N5) para os slots novos
-    regularLevels.sort((a, b) => parseQuestionLevel(a) - parseQuestionLevel(b));
-
+    // 3. Slots regulares (20%+ inéditas novas) preenchendo as vagas restantes da Matriz N1-N5 (pulado em review_only)
     const targetSubIds = isValidationBattery ? [primaryId] : (subIds.length ? subIds : [primaryId]);
-    regularLevels.forEach((lvl, idx) => {
-      const assuntoId = targetSubIds[idx % targetSubIds.length] || primaryId;
-      slots.push({
-        slotIndex: slots.length,
-        assuntoId,
-        nivel: lvl,
-        isActiveReview: false,
-        isExactReview: false,
-        isErrorReinforcement: false,
-        reviewConceptId: null,
-        conceitoChave: '',
-        errorReasonType: '',
-        errorReasonNote: '',
-        origin: 'new',
-        srsStage: null
+    if (!isReviewOnly) {
+      const remainingTotal = Math.max(0, qtd - slots.length);
+      const levelOrder = ['N1', 'N2', 'N3', 'N4', 'N5'];
+      const regularLevels = [];
+
+      // Primeiro consome as vagas ainda abertas em remainingQuota (priorizando níveis com maior déficit na Matriz)
+      const openCopy = { ...remainingQuota };
+      while (regularLevels.length < remainingTotal) {
+        const openKeys = levelOrder.filter(k => openCopy[k] > 0);
+        if (!openKeys.length) break;
+        openKeys.sort((a, b) => (openCopy[b] - openCopy[a]) || ((pctMap[b] || 0) - (pctMap[a] || 0)));
+        const pickKey = openKeys[0];
+        regularLevels.push(pickKey);
+        openCopy[pickKey] -= 1;
+      }
+
+      // Se ainda faltar alguma vaga (caso revisões tenham extrapolado a cota de algum nível), completa via Hamilton
+      if (regularLevels.length < remainingTotal) {
+        const extraCounts = distributeCountsHamilton(remainingTotal - regularLevels.length, pctMap);
+        levelOrder.forEach(lvl => {
+          for (let i = 0; i < extraCounts[lvl]; i++) regularLevels.push(lvl);
+        });
+      }
+
+      // Mantém ordenação crescente de dificuldade (N1 -> N5) para os slots novos
+      regularLevels.sort((a, b) => parseQuestionLevel(a) - parseQuestionLevel(b));
+
+      regularLevels.forEach((lvl, idx) => {
+        const assuntoId = targetSubIds[idx % targetSubIds.length] || primaryId;
+        slots.push({
+          slotIndex: slots.length,
+          assuntoId,
+          nivel: lvl,
+          isActiveReview: false,
+          isExactReview: false,
+          isErrorReinforcement: false,
+          reviewConceptId: null,
+          conceitoChave: '',
+          errorReasonType: '',
+          errorReasonNote: '',
+          origin: 'new',
+          srsStage: null
+        });
       });
-    });
+    }
 
     const finalCounts = { N1: 0, N2: 0, N3: 0, N4: 0, N5: 0 };
     slots.forEach(s => {
       if (finalCounts[s.nivel] !== undefined) finalCounts[s.nivel] += 1;
     });
 
-    const compositionMode = isValidationBattery
-      ? 'validacao_manutencao'
-      : (targetSubIds.length >= 3 ? 'intercalada' : (targetSubIds.length === 2 ? 'mista' : levelInfo.compositionMode));
+    const actualTotalQtd = isReviewOnly ? slots.length : qtd;
+    const isCompleteBattery = actualTotalQtd >= BATTERY_MIN_SIZE && actualTotalQtd <= BATTERY_MAX_SIZE;
+    const compositionMode = isReviewOnly
+      ? 'apenas_revisao'
+      : (isValidationBattery
+        ? 'validacao_manutencao'
+        : (targetSubIds.length >= 3 ? 'intercalada' : (targetSubIds.length === 2 ? 'mista' : levelInfo.compositionMode)));
 
     return {
-      totalQtd: qtd,
+      requestedQtd: qtd,
+      totalQtd: actualTotalQtd,
       reviewMode: mode,
       reviewCap: reviewBudget,
       isCompleteBattery,
@@ -649,7 +696,7 @@
       exactReviewCount,
       novelReviewCount,
       errorReinforcementCount,
-      newQuestionsCount: Math.max(0, qtd - totalActiveReviewsPicked - errorReinforcementCount),
+      newQuestionsCount: isReviewOnly ? 0 : Math.max(0, qtd - totalActiveReviewsPicked - errorReinforcementCount),
       remainingDueAfterBattery: Math.max(0, eligibleDueAll.length - totalActiveReviewsPicked),
       slots
     };

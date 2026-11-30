@@ -352,3 +352,49 @@ test('script inline de public/index.html possui sintaxe JavaScript válida', asy
     assert.doesNotThrow(() => new vm.Script(code, { filename: `public/index.html#script-${idx}` }));
   });
 });
+
+test('public/index.html inclui opção apenas revisão, seletor de tipo de sessão e modelo JSON enxuto sem listar catálogo', async () => {
+  const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="simReviewMode"[\s\S]*?<option value="review_only">/, 'simReviewMode deve conter review_only');
+  assert.match(html, /id="fTipo"[\s\S]*?<option value="review_only">/, 'fTipo no formulário manual deve conter review_only');
+
+  const normMatch = html.match(/function normTxt\(s\) \{[\s\S]*?\n    \}/);
+  const metaMatch = html.match(/const SESSION_TYPE_META = \{[\s\S]*?function sessionTypeBadgeHtml\(tipo\) \{[\s\S]*?\n    \}/);
+  const tmplMatch = html.match(/function buildJsonTemplate\(\) \{[\s\S]*?\n    \}/);
+  assert.ok(normMatch && metaMatch && tmplMatch, 'Funções de tipo de sessão e template JSON devem existir');
+
+  const sandbox = {
+    activeDate: '2026-11-30',
+    state: {
+      materias: [
+        { id: 'm1', nome: 'Direito Constitucional' },
+        { id: 'm2', nome: 'Direito Administrativo' }
+      ],
+      assuntos: [
+        { id: 'a1', materiaId: 'm1', nome: 'Controle de Constitucionalidade' },
+        { id: 'a2', materiaId: 'm1', nome: 'Direitos Fundamentais' },
+        { id: 'a3', materiaId: 'm2', nome: 'Licitações e Contratos' }
+      ]
+    },
+    activeEditalName: () => 'TJPB 2026',
+    escapeAttr: s => String(s)
+  };
+  vm.runInNewContext(`${normMatch[0]}\n${metaMatch[0]}\n${tmplMatch[0]}`, sandbox);
+
+  assert.equal(sandbox.parseSessionType(undefined).tipo, 'hybrid');
+  assert.equal(sandbox.parseSessionType('apenas_revisao').tipo, 'review_only');
+  assert.equal(sandbox.parseSessionType('Apenas revisão de questões').tipo, 'review_only');
+  assert.equal(sandbox.parseSessionType('revisão').tipo, 'review_only');
+  assert.equal(sandbox.parseSessionType('ineditas_erro').tipo, 'novel_only');
+  assert.equal(sandbox.parseSessionType('originais').tipo, 'exact_only');
+  assert.equal(sandbox.parseSessionType('apenas_novas').tipo, 'new_only');
+  assert.equal(sandbox.parseSessionType('primeiro_estudo').tipo, 'primeiro_estudo');
+  assert.equal(sandbox.parseSessionType('invalido_xyz').ok, false);
+
+  const template = sandbox.buildJsonTemplate();
+  assert.match(template, /"tipo": "hibrido"/);
+  assert.match(template, /"tipo": "apenas_revisao"/);
+  assert.match(template, /"primeiro_estudo"/);
+  assert.equal(template.includes('Direitos Fundamentais'), false, 'Modelo JSON não deve listar todos os assuntos do catálogo');
+  assert.equal(template.includes('Licitações e Contratos'), false, 'Modelo JSON não deve listar todas as matérias/assuntos do catálogo');
+});
