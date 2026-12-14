@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Painel de Estudos + Gemini IA</title>
   <meta name="theme-color" content="#f2a93b">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -3898,6 +3898,549 @@
       min-height: 18px;
       margin-bottom: 10px;
     }
+
+    /* ===== MELHORIAS DE USABILIDADE MOBILE & NAVEGAÇÃO DE QUESTÕES ===== */
+    button,
+    .sim-alt,
+    .sim-dot,
+    .conf-btn,
+    .reason-chip,
+    .nav-item,
+    .subtab,
+    .period-tab,
+    .tab,
+    .qtd-pill,
+    .nb-assunto-btn,
+    .fc-card {
+      touch-action: manipulation;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .side-brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .mobile-header-actions {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mobile-meta-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      position: relative;
+    }
+
+    .mobile-meta-toggle.open {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .mobile-meta-badge {
+      background: var(--amber);
+      color: #12141c;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 1px 5px;
+      line-height: 1.2;
+    }
+
+    .sim-actions-bar {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sim-actions-primary {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sim-feedback-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .sim-feedback-nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      body {
+        overflow-x: clip;
+      }
+
+      .sidebar {
+        position: relative;
+        top: auto;
+        padding: 10px 10px 4px;
+        overflow: visible;
+      }
+
+      .side-brand {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0 2px 6px;
+        margin-bottom: 4px;
+        gap: 8px;
+      }
+
+      .side-brand h1 {
+        font-size: 20px;
+        margin-bottom: 0;
+      }
+
+      .mobile-header-actions {
+        display: inline-flex;
+      }
+
+      .sidebar:not(.mobile-meta-open) .side-clock,
+      .sidebar:not(.mobile-meta-open) .side-edital {
+        display: none;
+      }
+
+      .sidebar.mobile-meta-open .side-clock {
+        display: block;
+        text-align: left;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+
+      .sidebar.mobile-meta-open .side-edital {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 2px 8px;
+      }
+
+      .side-menu {
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 6px;
+        gap: 4px;
+      }
+
+      .side-menu::-webkit-scrollbar,
+      .subtabs::-webkit-scrollbar,
+      .tabs::-webkit-scrollbar,
+      .sim-progress-dots::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px 11px;
+        min-height: 40px;
+        font-size: 13.5px;
+      }
+
+      .subtabs,
+      .tabs {
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .subtab,
+      .tab {
+        min-height: 42px;
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .content {
+        padding: 14px 12px calc(76px + env(safe-area-inset-bottom, 0px));
+        overflow-x: clip;
+      }
+
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        font-size: 16px;
+        min-height: 42px;
+      }
+
+      .nb-sidebar {
+        position: static;
+        top: auto;
+        max-height: 250px;
+      }
+
+      .review-filters select,
+      .review-filters input,
+      .nb-toolbar select,
+      .nb-toolbar input,
+      .fc-toolbar select,
+      .evolution-controls select,
+      .sim-bank-options select {
+        max-width: 100% !important;
+        width: 100%;
+      }
+
+      .sim-enunciado,
+      .sim-alt-text,
+      .sim-feedback,
+      .md-render,
+      .nb-qcard-enunciado {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .toast {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        width: calc(100vw - 24px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page-head {
+        margin-bottom: 12px;
+      }
+
+      .page-head h2 {
+        font-size: 24px;
+      }
+
+      .sim-card {
+        padding: 14px 12px;
+        border-radius: 10px;
+      }
+
+      .sim-topbar {
+        padding: 10px 12px;
+        gap: 8px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .sim-progress-dots {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 7px 2px 3px;
+        gap: 7px;
+      }
+
+      .sim-dot {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+      }
+
+      .sim-timer {
+        justify-content: space-between;
+        font-size: 13.5px;
+        padding-top: 6px;
+        border-top: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+
+      .sim-timer button {
+        min-height: 36px;
+        padding: 6px 12px;
+      }
+
+      .sim-q-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+
+      .sim-enunciado {
+        font-size: 15px;
+        line-height: 1.65;
+        padding: 12px 13px;
+        margin-bottom: 12px;
+      }
+
+      .sim-alt-list {
+        gap: 9px;
+      }
+
+      .sim-alt {
+        padding: 12px 10px;
+        gap: 10px;
+        min-height: 50px;
+        border-radius: 8px;
+      }
+
+      .sim-alt-letter {
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+        font-size: 13.5px;
+      }
+
+      .sim-alt-text {
+        font-size: 14.5px;
+        line-height: 1.5;
+        padding-top: 2px;
+      }
+
+      .sim-alt-strike {
+        min-width: 38px;
+        min-height: 38px;
+        flex: 0 0 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 0;
+      }
+
+      .confidence-box {
+        padding: 10px;
+        margin-top: 12px;
+      }
+
+      .confidence-title {
+        font-size: 11.5px;
+        margin-bottom: 7px;
+      }
+
+      .confidence-title .conf-kbd-hint {
+        display: none;
+      }
+
+      .confidence-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .conf-btn {
+        padding: 9px 6px;
+        align-items: center;
+        text-align: center;
+        min-height: 58px;
+        gap: 3px;
+      }
+
+      .conf-btn .conf-lbl {
+        font-size: 12px;
+        line-height: 1.2;
+      }
+
+      .conf-btn .conf-sub {
+        font-size: 10px;
+        line-height: 1.2;
+      }
+
+      .sim-actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .sim-actions-primary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+
+      #btnSimConfirm {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 46px;
+        font-size: 14px;
+      }
+
+      #btnSimPrev,
+      #btnSimNext {
+        width: 100%;
+        min-height: 44px;
+        font-size: 13.5px;
+      }
+
+      #btnSimFinish {
+        width: 100%;
+        min-height: 46px;
+        font-size: 14px;
+      }
+
+      .sim-feedback {
+        padding: 12px;
+      }
+
+      .sim-feedback-nav {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .sim-feedback-nav-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .sim-feedback-nav button {
+        min-height: 44px;
+        width: 100%;
+        font-size: 13.5px;
+      }
+
+      .sim-feedback-nav .sim-fb-nav-finish {
+        grid-column: 1 / -1;
+      }
+
+      .sim-feedback-nav .sim-fb-nav-top {
+        min-height: 38px;
+        font-size: 12.5px;
+      }
+
+      .sim-chat-row {
+        flex-direction: column;
+      }
+
+      .sim-chat-row button {
+        width: 100%;
+        min-height: 42px;
+      }
+
+      .reason-chip {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+      }
+
+      #simReadyGate,
+      #simPauseGate {
+        padding: 20px 14px !important;
+      }
+
+      #btnConfirmStartSim,
+      #btnResumeFromPauseGate {
+        width: 100%;
+        min-height: 48px;
+      }
+
+      #simSetupPanel .form-actions {
+        flex-direction: column;
+      }
+
+      #simSetupPanel .form-actions button {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .fc-card {
+        padding: 18px 15px;
+        min-height: 220px;
+      }
+
+      .fc-rating-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .fc-rate-btn {
+        min-width: 0;
+        width: 100%;
+        min-height: 46px;
+      }
+
+      .alert-banner {
+        padding: 14px;
+        gap: 10px;
+      }
+
+      .alert-actions {
+        flex-wrap: wrap;
+        width: 100%;
+      }
+
+      .alert-actions button {
+        flex: 1 1 130px;
+        min-height: 40px;
+      }
+
+      .battery-summary-modal,
+      .ai-queue-modal {
+        padding: 16px 14px;
+        max-height: 90dvh;
+      }
+
+      .confirm-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .confirm-actions button {
+        min-height: 44px;
+        width: 100%;
+      }
+
+      .session-actions {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .session-actions button {
+        flex: 1 1 auto;
+        min-height: 38px;
+      }
+
+      .offline-pack-card > div:last-child {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .offline-pack-card button {
+        flex: 1 1 auto;
+        min-height: 40px;
+      }
+
+      #estudoPanel-relatorio input[type="date"],
+      #estudoPanel-relatorio select {
+        max-width: 100% !important;
+        width: 100%;
+      }
+    }
   </style>
   <script src="/js/adaptive-engine.js"></script>
 </head>
@@ -3986,8 +4529,17 @@
 
     <nav class="sidebar" id="sidebar">
       <div class="side-brand">
-        <h1>Painel de Estudos</h1>
-        <div class="side-clock">
+        <div class="side-brand-top">
+          <h1>Painel de Estudos</h1>
+          <div class="mobile-header-actions">
+            <button type="button" class="sync-btn-mini" id="btnMobileSync" title="Sincronizar agora com o servidor">🔄 Sync</button>
+            <button type="button" class="mobile-meta-toggle" id="btnMobileMetaToggle" aria-expanded="false" aria-controls="sideClockBlock">
+              <span>⚙️ Info</span>
+              <span class="mobile-meta-badge" id="mobileMetaToggleBadge" style="display:none;">0</span>
+            </button>
+          </div>
+        </div>
+        <div class="side-clock" id="sideClockBlock">
           <div class="clock" id="clock">--:--:--</div>
           <div class="sync-row">
             <div class="hint" id="storageBadge"></div>
@@ -4213,8 +4765,8 @@
                 <div class="sim-enunciado" id="simEnunciado"></div>
                 <div class="sim-alt-list" id="simAltList"></div>
                 <div id="simConfidenceBox"></div>
-                <div class="form-actions" style="justify-content:space-between;flex-wrap:wrap;">
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="form-actions sim-actions-bar">
+                  <div class="sim-actions-primary">
                     <button class="good" id="btnSimConfirm">✔ Confirmar Resposta (Ver Gabarito & Feedback IA)</button>
                     <button id="btnSimPrev">← Anterior</button>
                     <button class="primary" id="btnSimNext" style="display:none;">Próxima Questão →</button>
@@ -4314,20 +4866,22 @@
 
           <div class="subtab-panel" id="estudoPanel-historico" style="display:none;">
             <h3 class="group-title">Histórico completo</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Matéria</th>
-                  <th>Assunto</th>
-                  <th>Acertos</th>
-                  <th>%</th>
-                  <th>Tempo</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="logBody"></tbody>
-            </table>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Matéria</th>
+                    <th>Assunto</th>
+                    <th>Acertos</th>
+                    <th>%</th>
+                    <th>Tempo</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="logBody"></tbody>
+              </table>
+            </div>
             <div class="empty-state" id="logEmpty" style="display:none;">Nenhum resultado registrado ainda.</div>
           </div>
         </div>
@@ -5476,6 +6030,74 @@
     if (btnManualSyncEl) {
       btnManualSyncEl.onclick = () => syncWithServer({ silent: false });
     }
+    const btnMobileSyncEl = document.getElementById('btnMobileSync');
+    if (btnMobileSyncEl) {
+      btnMobileSyncEl.onclick = () => syncWithServer({ silent: false });
+    }
+    const btnMobileMetaToggleEl = document.getElementById('btnMobileMetaToggle');
+    if (btnMobileMetaToggleEl) {
+      btnMobileMetaToggleEl.onclick = () => {
+        const sb = document.getElementById('sidebar');
+        if (!sb) return;
+        const isOpen = sb.classList.toggle('mobile-meta-open');
+        btnMobileMetaToggleEl.classList.toggle('open', isOpen);
+        btnMobileMetaToggleEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      };
+    }
+
+    function isMobileViewport() {
+      return typeof window !== 'undefined' && window.innerWidth <= 860;
+    }
+
+    function scrollToElementSmart(el, { behavior = 'smooth', extraOffset = 12 } = {}) {
+      if (!el || typeof window === 'undefined') return;
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const effectiveBehavior = prefersReduced ? 'auto' : behavior;
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON' && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const rect = el.getBoundingClientRect();
+          if (!rect || (rect.width === 0 && rect.height === 0)) return;
+          let stickyOffset = 0;
+          const sidebarEl = document.getElementById('sidebar');
+          if (sidebarEl) {
+            const cs = window.getComputedStyle(sidebarEl);
+            if (cs.position === 'sticky' || cs.position === 'fixed') {
+              const sRect = sidebarEl.getBoundingClientRect();
+              if (sRect.top <= 2 && sRect.width > window.innerWidth * 0.7 && sRect.height < window.innerHeight * 0.6) {
+                stickyOffset = sRect.height;
+              }
+            }
+          }
+          const targetTop = Math.max(0, window.scrollY + rect.top - stickyOffset - extraOffset);
+          window.scrollTo({ top: targetTop, behavior: effectiveBehavior });
+        });
+      });
+    }
+
+    function scrollToSimQuestionTop(behavior = 'smooth') {
+      const qBox = document.getElementById('simQuestionBox');
+      const readyGate = document.getElementById('simReadyGate');
+      const pauseGate = document.getElementById('simPauseGate');
+      const arena = document.getElementById('simArenaPanel');
+      let target = null;
+      if (qBox && qBox.style.display !== 'none') target = qBox;
+      else if (readyGate && readyGate.style.display !== 'none') target = readyGate;
+      else if (pauseGate && pauseGate.style.display !== 'none') target = pauseGate;
+      else target = arena;
+      if (target) {
+        scrollToElementSmart(target, { behavior, extraOffset: 10 });
+      }
+    }
+
+    function centerActiveHorizontalItem(container, activeItem) {
+      if (!container || !activeItem) return;
+      if (container.scrollWidth <= container.clientWidth) return;
+      const targetLeft = activeItem.offsetLeft - (container.clientWidth / 2) + (activeItem.offsetWidth / 2);
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
     window.addEventListener('online', () => {
       if (!stateLoaded) return;
       syncWithServer({ silent: true }).then((ok) => {
@@ -5673,7 +6295,25 @@
     const PAGES = ['inicio', 'estudo', 'calendario', 'dashboard', 'revisoes', 'habitos', 'gerenciador'];
     function showPage(key) {
       PAGES.forEach(p => document.getElementById('page-' + p).classList.toggle('active', p === key));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === key));
+      let activeNav = null;
+      document.querySelectorAll('.nav-item').forEach(n => {
+        const isAct = n.dataset.page === key;
+        n.classList.toggle('active', isAct);
+        if (isAct) activeNav = n;
+      });
+      if (isMobileViewport()) {
+        const sb = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('btnMobileMetaToggle');
+        if (sb && sb.classList.contains('mobile-meta-open')) {
+          sb.classList.remove('mobile-meta-open');
+          if (toggleBtn) {
+            toggleBtn.classList.remove('open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        }
+        const sideMenu = document.querySelector('.side-menu');
+        if (sideMenu && activeNav) centerActiveHorizontalItem(sideMenu, activeNav);
+      }
       window.scrollTo(0, 0);
     }
     document.querySelectorAll('.nav-item').forEach(n => {
@@ -8592,6 +9232,9 @@ ${questionsText}`;
           nbEditingSynthese = false;
           nbEditingQuestionKey = null;
           renderCadernoSubjectNotebook();
+          if (isMobileViewport()) {
+            scrollToElementSmart(document.getElementById('nbPage'), { extraOffset: 10 });
+          }
         };
       });
 
@@ -10317,13 +10960,23 @@ ${questionsText}`;
       const btnPrev = document.getElementById('btnFcPrev');
       if (btnPrev) {
         btnPrev.onclick = () => {
-          if (fcIndex > 0) { fcIndex--; fcFlipped = false; renderFlashcardsTab(true); }
+          if (fcIndex > 0) {
+            fcIndex--;
+            fcFlipped = false;
+            renderFlashcardsTab(true);
+            if (isMobileViewport()) scrollToElementSmart(document.getElementById('fcArenaWrap'), { extraOffset: 10 });
+          }
         };
       }
       const btnNext = document.getElementById('btnFcNext');
       if (btnNext) {
         btnNext.onclick = () => {
-          if (fcIndex < fcDeck.length - 1) { fcIndex++; fcFlipped = false; renderFlashcardsTab(true); }
+          if (fcIndex < fcDeck.length - 1) {
+            fcIndex++;
+            fcFlipped = false;
+            renderFlashcardsTab(true);
+            if (isMobileViewport()) scrollToElementSmart(document.getElementById('fcArenaWrap'), { extraOffset: 10 });
+          }
         };
       }
       const btnDelCustom = document.getElementById('btnFcDeleteCustom');
@@ -10367,6 +11020,7 @@ ${questionsText}`;
             showToast('Você chegou ao final deste baralho de Flashcards! 🎯', 'ok');
           }
           renderFlashcardsTab(true);
+          if (isMobileViewport()) scrollToElementSmart(document.getElementById('fcArenaWrap'), { extraOffset: 10 });
         };
       });
     }
@@ -11736,6 +12390,7 @@ ${questionsText}`;
         document.getElementById('simTimerText').textContent = formatTimerMMSS(simState.elapsedSeconds);
         startSimTimer();
         renderSimCurrentQuestion();
+        scrollToSimQuestionTop('smooth');
         showToast(`Bateria retomada (${answeredCount}/${hydrated.length} respondidas).`, 'ok');
       } else {
         document.getElementById('simTimerText').textContent = '⏱️ 00:00 (Aguardando)';
@@ -11754,6 +12409,7 @@ ${questionsText}`;
           ${auditBadge}
         `;
         prepareSimWarmupGate(hydrated);
+        scrollToSimQuestionTop('smooth');
       }
     }
 
@@ -11826,6 +12482,7 @@ ${questionsText}`;
       }
       persistActiveSimToPack();
       renderSimCurrentQuestion();
+      scrollToSimQuestionTop('smooth');
     }
 
     document.getElementById('btnSimPause').onclick = toggleManualSimPause;
@@ -12590,6 +13247,7 @@ ${questionsText}`;
           `;
         }
         prepareSimWarmupGate(combined);
+        scrollToSimQuestionTop('smooth');
 
         beep();
         sendBrowserNotification(
@@ -12647,6 +13305,7 @@ ${questionsText}`;
       persistActiveSimToPack();
       startSimTimer();
       renderSimCurrentQuestion();
+      scrollToSimQuestionTop('smooth');
     };
 
     document.getElementById('btnCancelReadySim').onclick = () => {
@@ -12680,7 +13339,7 @@ ${questionsText}`;
         <div class="confidence-box ${needsPulse ? 'required-pulse' : ''}">
           <div class="confidence-title">
             <span>🧠 Marcação de Confiança (obrigatória antes do gabarito)</span>
-            <span class="hint">Atalhos: teclas 1, 2 ou 3</span>
+            <span class="hint conf-kbd-hint">Atalhos: teclas 1, 2 ou 3</span>
           </div>
           <div class="confidence-grid">
             ${opts.map(o => `
@@ -12732,8 +13391,11 @@ ${questionsText}`;
           simState.currentIndex = targetIdx;
           persistActiveSimToPack();
           renderSimCurrentQuestion();
+          scrollToSimQuestionTop('smooth');
         };
       });
+      const activeDotEl = dotsEl.querySelector('.sim-dot.current');
+      if (activeDotEl) centerActiveHorizontalItem(dotsEl, activeDotEl);
 
       syncSimPauseUI();
       if (isSimManuallyPaused()) {
@@ -12974,6 +13636,11 @@ ${questionsText}`;
         ? (isChuteHit ? `🎲 Acertou no Chute! (Gabarito: ${q.correta} · tratado como erro para revisão)` : `✔ Resposta Correta! (Gabarito: ${q.correta})`)
         : `✘ Você marcou ${q.selectedLetter} · Gabarito Oficial: ${q.correta}`;
 
+      const simCurIdx = simState ? simState.currentIndex : 0;
+      const simTotalQs = simState ? simState.questions.length : 0;
+      const simAllConfirmed = simState ? simState.questions.every(x => x.confirmed) : false;
+      const simHasNext = simCurIdx < simTotalQs - 1;
+
       container.innerHTML = `
     <div class="sim-feedback ${!needsErrorCycle ? 'hit' : 'miss'}">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -13020,8 +13687,31 @@ ${questionsText}`;
           <button class="small primary" id="btnSimChatSend">${offlineNow ? '📌 Enfileirar dúvida' : 'Perguntar'}</button>
         </div>
       </div>
+
+      <div class="sim-feedback-nav">
+        <div class="sim-feedback-nav-group">
+          <button type="button" data-simfbnav="prev" ${simCurIdx === 0 ? 'disabled' : ''}>← Anterior</button>
+          ${simHasNext ? `<button type="button" class="primary" data-simfbnav="next">Próxima Questão →</button>` : ''}
+          ${simAllConfirmed ? `<button type="button" class="good sim-fb-nav-finish" data-simfbnav="finish">🏁 Concluir e Salvar Bateria</button>` : ''}
+        </div>
+        <button type="button" class="ghost small sim-fb-nav-top" data-simfbnav="top">↑ Voltar ao enunciado</button>
+      </div>
     </div>
   `;
+
+      const fbPrevBtn = container.querySelector('[data-simfbnav="prev"]');
+      if (fbPrevBtn) fbPrevBtn.onclick = () => handleSimPrevClick();
+      const fbNextBtn = container.querySelector('[data-simfbnav="next"]');
+      if (fbNextBtn) fbNextBtn.onclick = () => handleSimNextClick();
+      const fbFinishBtn = container.querySelector('[data-simfbnav="finish"]');
+      if (fbFinishBtn) {
+        fbFinishBtn.onclick = () => {
+          const mainFinish = document.getElementById('btnSimFinish');
+          if (mainFinish) mainFinish.click();
+        };
+      }
+      const fbTopBtn = container.querySelector('[data-simfbnav="top"]');
+      if (fbTopBtn) fbTopBtn.onclick = () => scrollToSimQuestionTop('smooth');
 
       // Bindings do Ciclo do Erro (categoria + frase de 1 linha)
       container.querySelectorAll('[data-reasonchip]').forEach(chip => {
@@ -13045,17 +13735,24 @@ ${questionsText}`;
       const btnAcceptGab = container.querySelector('[data-simfixgab="accept"]');
       if (btnAcceptGab) {
         btnAcceptGab.onclick = () => {
-          q.correta = q.selectedLetter;
-          q.gabaritoCorrigido = true;
-          q.autopsiaPendente = false;
-          const sLevel = (simState.subtopicStartLevels && simState.subtopicStartLevels[q.assuntoId]) || 1;
-          const resDelta = AE.computeQuestionScoreDelta({ studentLevel: sLevel, questionLevel: q.nivel, isCorrect: true, confidence: q.confidence || 'certeza' });
-          q.scoreDelta = resDelta.delta;
-          q.scoreMeta = resDelta;
-          persistActiveSimToPack();
-          resumeSimTimerAfterErrorStudy();
-          showToast(`Gabarito retificado para ${q.correta}! Pontuação recalculada (${resDelta.delta >= 0 ? '+' : ''}${resDelta.delta} pts).`, 'ok');
-          renderSimCurrentQuestion();
+          if (!simState) return;
+          showConfirm(
+            `Alterar o gabarito da Questão ${simState.currentIndex + 1} de ${q.correta} para ${q.selectedLetter}?\n\nSua resposta será considerada correta e a pontuação da questão será recalculada.`,
+            () => {
+              if (!simState || simState.questions[simState.currentIndex] !== q) return;
+              q.correta = q.selectedLetter;
+              q.gabaritoCorrigido = true;
+              q.autopsiaPendente = false;
+              const sLevel = (simState.subtopicStartLevels && simState.subtopicStartLevels[q.assuntoId]) || 1;
+              const resDelta = AE.computeQuestionScoreDelta({ studentLevel: sLevel, questionLevel: q.nivel, isCorrect: true, confidence: q.confidence || 'certeza' });
+              q.scoreDelta = resDelta.delta;
+              q.scoreMeta = resDelta;
+              persistActiveSimToPack();
+              resumeSimTimerAfterErrorStudy();
+              showToast(`Gabarito retificado para ${q.correta}! Pontuação recalculada (${resDelta.delta >= 0 ? '+' : ''}${resDelta.delta} pts).`, 'ok');
+              renderSimCurrentQuestion();
+            }
+          );
         };
       }
       const btnAnnulQ = container.querySelector('[data-simfixgab="annul"]');
@@ -13066,14 +13763,22 @@ ${questionsText}`;
             showToast('Esta é a única questão da bateria. Use "Sair" no topo se quiser descartar a bateria.');
             return;
           }
-          simState.questions.splice(simState.currentIndex, 1);
-          if (simState.currentIndex >= simState.questions.length) {
-            simState.currentIndex = simState.questions.length - 1;
-          }
-          persistActiveSimToPack();
-          resumeSimTimerAfterErrorStudy();
-          showToast('Questão anulada e removida da bateria!', 'ok');
-          renderSimCurrentQuestion();
+          const qNum = simState.currentIndex + 1;
+          showConfirm(
+            `Anular e remover a Questão ${qNum} desta bateria?\n\nEla sairá da bateria e não contará no seu placar nem no Caderno de Erros. Essa ação não pode ser desfeita.`,
+            () => {
+              if (!simState || simState.questions.length <= 1) return;
+              simState.questions.splice(simState.currentIndex, 1);
+              if (simState.currentIndex >= simState.questions.length) {
+                simState.currentIndex = simState.questions.length - 1;
+              }
+              persistActiveSimToPack();
+              resumeSimTimerAfterErrorStudy();
+              showToast('Questão anulada e removida da bateria!', 'ok');
+              renderSimCurrentQuestion();
+              scrollToSimQuestionTop('smooth');
+            }
+          );
         };
       }
 
@@ -13280,6 +13985,18 @@ ${questionsText}`;
       persistActiveSimToPack();
       renderSimCurrentQuestion();
 
+      if (isMobileViewport()) {
+        const fbEl = document.getElementById('simFeedbackContainer');
+        if (fbEl) {
+          requestAnimationFrame(() => {
+            const rect = fbEl.getBoundingClientRect();
+            if (rect.top > window.innerHeight * 0.72) {
+              scrollToElementSmart(fbEl, { extraOffset: 16 });
+            }
+          });
+        }
+      }
+
       const treatAsError = !acertou || q.confidence === 'chute';
       if (treatAsError) {
         pauseSimTimerForErrorStudy();
@@ -13289,21 +14006,27 @@ ${questionsText}`;
       }
     };
 
-    document.getElementById('btnSimPrev').onclick = () => {
+    function handleSimPrevClick() {
       if (!simState || simState.currentIndex <= 0) return;
+      resumeSimTimerAfterErrorStudy();
       simState.currentIndex--;
       persistActiveSimToPack();
       renderSimCurrentQuestion();
-    };
+      scrollToSimQuestionTop('smooth');
+    }
 
-    document.getElementById('btnSimNext').onclick = () => {
+    function handleSimNextClick() {
       if (!simState || simState.currentIndex >= simState.questions.length - 1) return;
       const curQ = simState.questions[simState.currentIndex];
       const needsNote = curQ && curQ.confirmed && (curQ.selectedLetter !== curQ.correta || curQ.confidence === 'chute');
       if (needsNote && !String(curQ.errorReasonNote || '').trim() && !curQ._warnedMissingNote) {
         curQ._warnedMissingNote = true;
+        const cycleBox = document.getElementById('simErrorCycleBox');
         const inp = document.getElementById('simErrorReasonInput');
-        if (inp) inp.focus();
+        if (cycleBox) scrollToElementSmart(cycleBox, { extraOffset: 16 });
+        if (inp) {
+          setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch { inp.focus(); } }, 260);
+        }
         showToast('📝 Anote em 1 frase por que errou/chutou (ou clique em "Próxima Questão" novamente para avançar).');
         return;
       }
@@ -13311,7 +14034,11 @@ ${questionsText}`;
       simState.currentIndex++;
       persistActiveSimToPack();
       renderSimCurrentQuestion();
-    };
+      scrollToSimQuestionTop('smooth');
+    }
+
+    document.getElementById('btnSimPrev').onclick = handleSimPrevClick;
+    document.getElementById('btnSimNext').onclick = handleSimNextClick;
 
     function showBatterySummaryModal({ total, rawHits, effectiveHits, confCounts, minutos, subtopicSummaries, compositionMode }) {
       const overlay = document.getElementById('batterySummaryOverlay');
@@ -13872,6 +14599,15 @@ ${questionsText}`;
           sideBadge.textContent = `⏳ Fila IA: ${total} pendente${total === 1 ? '' : 's'}`;
         } else {
           sideBadge.style.display = 'none';
+        }
+      }
+      const mobileMetaBadge = document.getElementById('mobileMetaToggleBadge');
+      if (mobileMetaBadge) {
+        if (total > 0) {
+          mobileMetaBadge.style.display = '';
+          mobileMetaBadge.textContent = String(total);
+        } else {
+          mobileMetaBadge.style.display = 'none';
         }
       }
 
