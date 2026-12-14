@@ -477,6 +477,103 @@
       color: var(--sage);
     }
 
+    .session-card.done {
+      border-left: 4px solid var(--sage);
+      border-color: rgba(127, 182, 133, 0.35);
+      border-left-color: var(--sage);
+      background: linear-gradient(90deg, rgba(127, 182, 133, 0.09) 0%, var(--surface) 48%);
+    }
+
+    .session-card.done .session-time {
+      color: var(--sage);
+    }
+
+    .session-done-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+      background: rgba(127, 182, 133, 0.18);
+      border: 1px solid rgba(127, 182, 133, 0.55);
+      color: var(--sage);
+      white-space: nowrap;
+    }
+
+    .session-done-meta {
+      color: var(--sage);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .day-progress-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    .day-progress-summary.all-done {
+      border-color: rgba(127, 182, 133, 0.5);
+      background: rgba(127, 182, 133, 0.08);
+    }
+
+    .day-progress-track {
+      flex: 1;
+      min-width: 110px;
+      max-width: 240px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .day-progress-fill {
+      height: 100%;
+      background: var(--sage);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .tab .tab-progress {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-dim);
+      border: 1px solid var(--line);
+    }
+
+    .tab .tab-progress.partial {
+      color: var(--amber);
+      border-color: rgba(242, 169, 59, 0.45);
+      background: rgba(242, 169, 59, 0.12);
+    }
+
+    .tab .tab-progress.all-done {
+      color: var(--sage);
+      border-color: rgba(127, 182, 133, 0.55);
+      background: rgba(127, 182, 133, 0.16);
+    }
+
     .session-actions {
       display: flex;
       gap: 6px;
@@ -2749,10 +2846,21 @@
       letter-spacing: 0.01em;
     }
 
-    .nb-callout.base .nb-callout-head { color: #8ec5ee; }
-    .nb-callout.trap .nb-callout-head { color: var(--coral); }
-    .nb-callout.rule .nb-callout-head { color: var(--sage); }
-    .nb-callout.note .nb-callout-head { color: var(--amber); }
+    .nb-callout.base .nb-callout-head {
+      color: #8ec5ee;
+    }
+
+    .nb-callout.trap .nb-callout-head {
+      color: var(--coral);
+    }
+
+    .nb-callout.rule .nb-callout-head {
+      color: var(--sage);
+    }
+
+    .nb-callout.note .nb-callout-head {
+      color: var(--amber);
+    }
 
     .nb-qcard {
       background: var(--surface-2);
@@ -3590,11 +3698,35 @@
       background: var(--surface);
     }
 
-    .level-badge.lv1 { color: var(--amber); border-color: rgba(242, 169, 59, 0.45); background: rgba(242, 169, 59, 0.12); }
-    .level-badge.lv2 { color: #6aa8d8; border-color: rgba(106, 168, 216, 0.45); background: rgba(106, 168, 216, 0.12); }
-    .level-badge.lv3 { color: #b494f0; border-color: rgba(180, 148, 240, 0.45); background: rgba(180, 148, 240, 0.12); }
-    .level-badge.lv4 { color: var(--sage); border-color: rgba(127, 182, 133, 0.5); background: rgba(127, 182, 133, 0.14); }
-    .level-badge.decay { color: var(--coral); border-color: rgba(226, 114, 91, 0.6); background: rgba(226, 114, 91, 0.16); }
+    .level-badge.lv1 {
+      color: var(--amber);
+      border-color: rgba(242, 169, 59, 0.45);
+      background: rgba(242, 169, 59, 0.12);
+    }
+
+    .level-badge.lv2 {
+      color: #6aa8d8;
+      border-color: rgba(106, 168, 216, 0.45);
+      background: rgba(106, 168, 216, 0.12);
+    }
+
+    .level-badge.lv3 {
+      color: #b494f0;
+      border-color: rgba(180, 148, 240, 0.45);
+      background: rgba(180, 148, 240, 0.12);
+    }
+
+    .level-badge.lv4 {
+      color: var(--sage);
+      border-color: rgba(127, 182, 133, 0.5);
+      background: rgba(127, 182, 133, 0.14);
+    }
+
+    .level-badge.decay {
+      color: var(--coral);
+      border-color: rgba(226, 114, 91, 0.6);
+      background: rgba(226, 114, 91, 0.16);
+    }
 
     .mastery-bar-wrap {
       width: 100%;
@@ -3631,11 +3763,31 @@
       border: 1px solid var(--line);
       background: var(--surface);
     }
-    .q-level-badge.N1 { color: #7fb685; border-color: rgba(127, 182, 133, 0.5); }
-    .q-level-badge.N2 { color: #6aa8d8; border-color: rgba(106, 168, 216, 0.5); }
-    .q-level-badge.N3 { color: #f2a93b; border-color: rgba(242, 169, 59, 0.5); }
-    .q-level-badge.N4 { color: #b494f0; border-color: rgba(180, 148, 240, 0.5); }
-    .q-level-badge.N5 { color: #e2725b; border-color: rgba(226, 114, 91, 0.55); }
+
+    .q-level-badge.N1 {
+      color: #7fb685;
+      border-color: rgba(127, 182, 133, 0.5);
+    }
+
+    .q-level-badge.N2 {
+      color: #6aa8d8;
+      border-color: rgba(106, 168, 216, 0.5);
+    }
+
+    .q-level-badge.N3 {
+      color: #f2a93b;
+      border-color: rgba(242, 169, 59, 0.5);
+    }
+
+    .q-level-badge.N4 {
+      color: #b494f0;
+      border-color: rgba(180, 148, 240, 0.5);
+    }
+
+    .q-level-badge.N5 {
+      color: #e2725b;
+      border-color: rgba(226, 114, 91, 0.55);
+    }
 
     .score-delta-pill {
       display: inline-flex;
@@ -3646,9 +3798,24 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
-    .score-delta-pill.pos { background: rgba(127, 182, 133, 0.16); color: var(--sage); border: 1px solid rgba(127, 182, 133, 0.45); }
-    .score-delta-pill.neg { background: rgba(226, 114, 91, 0.16); color: var(--coral); border: 1px solid rgba(226, 114, 91, 0.45); }
-    .score-delta-pill.zero { background: rgba(242, 169, 59, 0.16); color: var(--amber); border: 1px solid rgba(242, 169, 59, 0.45); }
+
+    .score-delta-pill.pos {
+      background: rgba(127, 182, 133, 0.16);
+      color: var(--sage);
+      border: 1px solid rgba(127, 182, 133, 0.45);
+    }
+
+    .score-delta-pill.neg {
+      background: rgba(226, 114, 91, 0.16);
+      color: var(--coral);
+      border: 1px solid rgba(226, 114, 91, 0.45);
+    }
+
+    .score-delta-pill.zero {
+      background: rgba(242, 169, 59, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(242, 169, 59, 0.45);
+    }
 
     .qtd-pills {
       display: flex;
@@ -3737,9 +3904,20 @@
       font-weight: 400;
     }
 
-    .conf-btn.active.certeza { border-color: var(--sage); background: rgba(127, 182, 133, 0.15); }
-    .conf-btn.active.duvida { border-color: var(--amber); background: rgba(242, 169, 59, 0.15); }
-    .conf-btn.active.chute { border-color: var(--coral); background: rgba(226, 114, 91, 0.15); }
+    .conf-btn.active.certeza {
+      border-color: var(--sage);
+      background: rgba(127, 182, 133, 0.15);
+    }
+
+    .conf-btn.active.duvida {
+      border-color: var(--amber);
+      background: rgba(242, 169, 59, 0.15);
+    }
+
+    .conf-btn.active.chute {
+      border-color: var(--coral);
+      background: rgba(226, 114, 91, 0.15);
+    }
 
     .error-cycle-box {
       margin-top: 12px;
@@ -4423,7 +4601,7 @@
         min-height: 38px;
       }
 
-      .offline-pack-card > div:last-child {
+      .offline-pack-card>div:last-child {
         width: 100%;
         display: flex;
         flex-wrap: wrap;
@@ -4450,7 +4628,8 @@
     <form class="auth-box" id="authForm">
       <h2 id="authTitle">🔒 Acesso Privado</h2>
       <p id="authSubtitle">Digite sua senha pessoal para sincronizar e acessar seu Painel de Estudos.</p>
-      <input type="password" id="authPasswordInput" placeholder="Sua senha pessoal" autocomplete="current-password" required />
+      <input type="password" id="authPasswordInput" placeholder="Sua senha pessoal" autocomplete="current-password"
+        required />
       <div class="auth-error" id="authErrorMsg"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button type="submit" class="primary" id="btnAuthSubmit" style="width:100%;">Entrar no Painel</button>
@@ -4475,7 +4654,8 @@
   <div class="battery-summary-overlay" id="batterySummaryOverlay">
     <div class="battery-summary-modal">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <h3 class="group-title" style="margin:0;font-size:18px;color:var(--amber);">🏁 Relatório de Evolução da Bateria</h3>
+        <h3 class="group-title" style="margin:0;font-size:18px;color:var(--amber);">🏁 Relatório de Evolução da Bateria
+        </h3>
         <button class="small ghost" id="btnBatterySummaryClose">Fechar</button>
       </div>
       <div id="batterySummaryBody" style="margin-top:10px;"></div>
@@ -4492,14 +4672,17 @@
         <button class="small ghost" id="btnAiQueueClose">Fechar</button>
       </div>
       <div class="hint" id="aiQueueSubtitle" style="margin-top:6px;">
-        Itens gerados durante seus estudos offline aguardando processamento no Gemini. Nada roda sozinho — clique abaixo quando estiver pronto.
+        Itens gerados durante seus estudos offline aguardando processamento no Gemini. Nada roda sozinho — clique abaixo
+        quando estiver pronto.
       </div>
       <div class="ai-queue-progress" id="aiQueueProgressWrap" style="display:none;">
         <div class="ai-queue-progress-bar" id="aiQueueProgressBar"></div>
       </div>
       <div class="hint" id="aiQueueProgressText" style="display:none;color:var(--amber);font-weight:600;"></div>
       <div class="ai-queue-list" id="aiQueueList"></div>
-      <div id="aiQueueSummaryBox" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:8px;background:rgba(127,182,133,0.14);border:1px solid rgba(127,182,133,0.45);font-size:13px;"></div>
+      <div id="aiQueueSummaryBox"
+        style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:8px;background:rgba(127,182,133,0.14);border:1px solid rgba(127,182,133,0.45);font-size:13px;">
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="hint" id="aiQueueNetHint"></span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -4532,8 +4715,10 @@
         <div class="side-brand-top">
           <h1>Painel de Estudos</h1>
           <div class="mobile-header-actions">
-            <button type="button" class="sync-btn-mini" id="btnMobileSync" title="Sincronizar agora com o servidor">🔄 Sync</button>
-            <button type="button" class="mobile-meta-toggle" id="btnMobileMetaToggle" aria-expanded="false" aria-controls="sideClockBlock">
+            <button type="button" class="sync-btn-mini" id="btnMobileSync" title="Sincronizar agora com o servidor">🔄
+              Sync</button>
+            <button type="button" class="mobile-meta-toggle" id="btnMobileMetaToggle" aria-expanded="false"
+              aria-controls="sideClockBlock">
               <span>⚙️ Info</span>
               <span class="mobile-meta-badge" id="mobileMetaToggleBadge" style="display:none;">0</span>
             </button>
@@ -4544,13 +4729,17 @@
           <div class="sync-row">
             <div class="hint" id="storageBadge"></div>
             <div style="display:flex;gap:5px;align-items:center;">
-              <button type="button" class="sync-btn-mini" id="btnManualSync" title="Sincronizar agora com o servidor (baixa baterias criadas no PC e envia progresso offline)">🔄 Sync</button>
-              <button type="button" class="sync-btn-mini" id="btnLogoutMini" style="display:none;" title="Sair da sessão neste dispositivo">🔒 Sair</button>
+              <button type="button" class="sync-btn-mini" id="btnManualSync"
+                title="Sincronizar agora com o servidor (baixa baterias criadas no PC e envia progresso offline)">🔄
+                Sync</button>
+              <button type="button" class="sync-btn-mini" id="btnLogoutMini" style="display:none;"
+                title="Sair da sessão neste dispositivo">🔒 Sair</button>
             </div>
           </div>
           <div style="margin-top:6px; display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
             <span class="ai-badge warn" id="aiQueueSideBadge" style="display:none;cursor:pointer;"
-              title="Clique para abrir e processar manualmente suas autópsias e dúvidas feitas offline">⏳ Fila IA: 0</span>
+              title="Clique para abrir e processar manualmente suas autópsias e dúvidas feitas offline">⏳ Fila IA:
+              0</span>
             <span class="ai-badge off" id="geminiStatusBadge" style="cursor:pointer;"
               title="Clique para configurar a conexão com o Google Gemini">✨ Gemini: verificando...</span>
             <span class="ai-badge off" id="notifyStatusBadge" style="cursor:pointer;"
@@ -4632,7 +4821,8 @@
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div>
                   <h3 class="group-title" style="margin:0;">📦 Baterias Salvas (Prontas para Offline)</h3>
-                  <div class="hint" style="margin-top:2px;">Geradas no PC ou celular e salvas localmente. Você pode iniciar ou retomar mesmo sem internet!</div>
+                  <div class="hint" style="margin-top:2px;">Geradas no PC ou celular e salvas localmente. Você pode
+                    iniciar ou retomar mesmo sem internet!</div>
                 </div>
                 <span class="pending-chip ok" id="offlinePacksCountBadge">0 salva(s)</span>
               </div>
@@ -4640,12 +4830,17 @@
             </div>
 
             <div class="sim-card" id="simSetupPanel">
-              <h3 class="group-title" style="margin-top:0;">✨ Gerador & Simulador de Estudo Reverso Adaptativo (N1–N5)</h3>
-              <div class="hint" style="margin-bottom:12px;">Baterias calibradas de <b>5 a 20 questões</b> na zona ótima (70%–85% de acerto) conforme seu <b>nível no subtópico (0–1000)</b>. Quando há erros vencidos, o sistema prioriza drenar a fila (<b>até 80% revisões + 20% inéditas</b>) mantendo a Matriz <b>N1–N5</b>.</div>
+              <h3 class="group-title" style="margin-top:0;">✨ Gerador & Simulador de Estudo Reverso Adaptativo (N1–N5)
+              </h3>
+              <div class="hint" style="margin-bottom:12px;">Baterias calibradas de <b>5 a 20 questões</b> na zona ótima
+                (70%–85% de acerto) conforme seu <b>nível no subtópico (0–1000)</b>. Quando há erros vencidos, o sistema
+                prioriza drenar a fila (<b>até 80% revisões + 20% inéditas</b>) mantendo a Matriz <b>N1–N5</b>.</div>
               <div id="simOfflineNotice" class="offline-banner is-offline" style="display:none;">
                 <div>
                   <b>📡 Modo Offline ativo</b>
-                  <div class="hint" style="margin-top:2px;">Você pode estudar qualquer bateria salva acima ou montar uma bateria usando suas <b>revisões SRS pendentes</b>. Para gerar novas questões inéditas no Gemini, conecte-se à internet.</div>
+                  <div class="hint" style="margin-top:2px;">Você pode estudar qualquer bateria salva acima ou montar uma
+                    bateria usando suas <b>revisões SRS pendentes</b>. Para gerar novas questões inéditas no Gemini,
+                    conecte-se à internet.</div>
                 </div>
               </div>
               <div class="form-grid">
@@ -4678,9 +4873,11 @@
                 <div>
                   <label>Opções da Sessão</label>
                   <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
-                    <label class="flag-check"><input type="checkbox" id="simIncludeRevs" checked> Incluir revisões vencidas nos primeiros slots</label>
+                    <label class="flag-check"><input type="checkbox" id="simIncludeRevs" checked> Incluir revisões
+                      vencidas nos primeiros slots</label>
                     <select id="simReviewMode" title="Escolha como as questões erradas vencidas voltam na bateria">
-                      <option value="hybrid" selected>🔀 Híbrido 80/20 por Degrau: 1d original + 4d/10d/25d inédita IA</option>
+                      <option value="hybrid" selected>🔀 Híbrido 80/20 por Degrau: 1d original + 4d/10d/25d inédita IA
+                      </option>
                       <option value="review_only">🎯 Apenas revisão de questões (100% revisões, sem novas)</option>
                       <option value="novel_only">✨ Somente inéditas sobre o erro (até 80% IA)</option>
                       <option value="exact_only">🔁 Somente questões erradas originais (até 80%)</option>
@@ -4700,8 +4897,12 @@
               <div id="simAiFallbackBox" style="display:none;"></div>
               <div class="form-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button class="primary" id="btnStartSim">✨ Montar e Iniciar Bateria</button>
-                <button type="button" class="good" id="btnSaveOfflinePack" title="Gera as questões agora e guarda em Baterias Salvas para você resolver depois (inclusive offline no celular)">📦 Gerar e Salvar para Offline</button>
-                <button type="button" id="btnStartFromBank" title="Monta a bateria usando questões já salvas/respondidas do seu Banco de Questões, sem chamar a IA">🗄️ Montar do Banco</button>
+                <button type="button" class="good" id="btnSaveOfflinePack"
+                  title="Gera as questões agora e guarda em Baterias Salvas para você resolver depois (inclusive offline no celular)">📦
+                  Gerar e Salvar para Offline</button>
+                <button type="button" id="btnStartFromBank"
+                  title="Monta a bateria usando questões já salvas/respondidas do seu Banco de Questões, sem chamar a IA">🗄️
+                  Montar do Banco</button>
               </div>
             </div>
 
@@ -4724,7 +4925,8 @@
                 <h3 class="group-title" id="simReadyTitle" style="margin:0 0 8px; font-size:22px; color:var(--sage);">
                   Questões Geradas com Sucesso!
                 </h3>
-                <div id="simReadySub" style="font-size:14px; color:var(--text); max-width:560px; margin:0 auto 14px; line-height:1.55;">
+                <div id="simReadySub"
+                  style="font-size:14px; color:var(--text); max-width:560px; margin:0 auto 14px; line-height:1.55;">
                   Sua bateria está pronta e revisada.
                 </div>
                 <div id="simWarmupBox" style="display:none;"></div>
@@ -4744,10 +4946,13 @@
                 <h3 class="group-title" style="margin:0 0 8px; font-size:22px; color:var(--amber);">
                   Cronômetro Pausado
                 </h3>
-                <div id="simPauseSub" style="font-size:14px; color:var(--text); max-width:520px; margin:0 auto 12px; line-height:1.55;">
-                  O enunciado e as alternativas ficam ocultos durante a pausa manual para proteger a fidelidade do seu tempo de resolução.
+                <div id="simPauseSub"
+                  style="font-size:14px; color:var(--text); max-width:520px; margin:0 auto 12px; line-height:1.55;">
+                  O enunciado e as alternativas ficam ocultos durante a pausa manual para proteger a fidelidade do seu
+                  tempo de resolução.
                 </div>
-                <div class="hint" id="simPauseMeta" style="margin-bottom:22px; font-family:'JetBrains Mono',monospace; color:var(--text-dim);">
+                <div class="hint" id="simPauseMeta"
+                  style="margin-bottom:22px; font-family:'JetBrains Mono',monospace; color:var(--text-dim);">
                   Questão oculta · Tempo congelado
                 </div>
                 <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
@@ -4838,7 +5043,8 @@
                   <option value="placar">📊 Ultra-curto (Apenas placar e tempo)</option>
                   <option value="completo">📚 Completo (Incluir autópsias inteiras)</option>
                 </select>
-                <label class="flag-check" style="display:none;"><input type="checkbox" id="reportIncludeErrors" checked> Incluir resumo dos
+                <label class="flag-check" style="display:none;"><input type="checkbox" id="reportIncludeErrors" checked>
+                  Incluir resumo dos
                   erros</label>
                 <button class="primary" id="btnDailyReport">📋 Gerar relatório do dia</button>
                 <button id="btnCopyReport" style="display:none;">Copiar relatório diário</button>
@@ -4924,7 +5130,8 @@
                 <div class="full">
                   <label>Notificar a cada (minutos)</label>
                   <input type="number" id="fIntervalo" min="0" step="5" value="30">
-                  <div class="hint">Coloque <b>0</b> para notificar <b>apenas uma vez (no horário de início)</b>. Ex: com 30 min (início 08:00, término 10:00) → notifica às 08:00, 08:30, 09:00, 09:30 e 10:00.</div>
+                  <div class="hint">Coloque <b>0</b> para notificar <b>apenas uma vez (no horário de início)</b>. Ex:
+                    com 30 min (início 08:00, término 10:00) → notifica às 08:00, 08:30, 09:00, 09:30 e 10:00.</div>
                 </div>
                 <div class="full">
                   <label>Tipo de sessão</label>
@@ -4936,7 +5143,8 @@
                     <option value="new_only">🆕 Apenas questões novas (sem revisões)</option>
                     <option value="primeiro_estudo">🌱 Primeiro estudo (não entra na média)</option>
                   </select>
-                  <div class="hint">Define automaticamente as opções da sessão quando você clicar em <b>✨ Resolver com IA</b>.</div>
+                  <div class="hint">Define automaticamente as opções da sessão quando você clicar em <b>✨ Resolver com
+                      IA</b>.</div>
                 </div>
                 <div class="full">
                   <label>Matéria</label>
@@ -5098,7 +5306,9 @@
 
           <div class="subtab-panel" id="revPanel-lista">
             <h3 class="group-title">Ciclo do Erro & Revalidação Inédita (1d → 4d → 10d → 25d)</h3>
-            <div class="hint" style="margin-bottom:10px;">Cada erro ou chute agenda uma <b>nova questão inédita</b> nos intervalos <b>1d → 4d → 10d → 25d</b>. Acertar com <b>Dúvida</b> agenda revisão curta em <b>3d</b>. Errar na revisão volta para <b>1d</b> e reduz <b>1 nível</b> na próxima questão para consolidar a base.</div>
+            <div class="hint" style="margin-bottom:10px;">Cada erro ou chute agenda uma <b>nova questão inédita</b> nos
+              intervalos <b>1d → 4d → 10d → 25d</b>. Acertar com <b>Dúvida</b> agenda revisão curta em <b>3d</b>. Errar
+              na revisão volta para <b>1d</b> e reduz <b>1 nível</b> na próxima questão para consolidar a base.</div>
             <div id="decayPendingList" style="margin-bottom:12px;"></div>
             <div id="srsOverviewBar" class="srs-overview-grid"></div>
             <div class="review-filters">
@@ -5127,7 +5337,8 @@
                   <div class="period-tab" data-cadmode="sessao">📅 Por Sessão</div>
                 </div>
                 <select id="cadMateriaFilter" style="max-width:210px;"></select>
-                <input type="text" id="cadSearchInput" placeholder="🔎 Buscar conceito, macete ou questão..." style="max-width:250px;">
+                <input type="text" id="cadSearchInput" placeholder="🔎 Buscar conceito, macete ou questão..."
+                  style="max-width:250px;">
                 <select id="cadStatusFilter" style="max-width:160px;display:none;">
                   <option value="">Todos os status</option>
                   <option value="sem">Sem análise</option>
@@ -5181,11 +5392,13 @@
                 </div>
                 <div class="full">
                   <label>Frente (Gatilho de prova, situação-problema ou pergunta)</label>
-                  <textarea id="fcNewFront" rows="2" placeholder="Ex: Na FGV, quando o enunciado pedir a negação de 'Todo analista sabe SQL'..."></textarea>
+                  <textarea id="fcNewFront" rows="2"
+                    placeholder="Ex: Na FGV, quando o enunciado pedir a negação de 'Todo analista sabe SQL'..."></textarea>
                 </div>
                 <div class="full">
                   <label>Verso (Regra de Bolso / Resposta direta)</label>
-                  <textarea id="fcNewBack" rows="3" placeholder="Ex: Negação de TODO (∀) é ALGUM NÃO (∃~): 'Pelo menos um analista não sabe SQL'. Nunca negue Todo com Nenhum!"></textarea>
+                  <textarea id="fcNewBack" rows="3"
+                    placeholder="Ex: Negação de TODO (∀) é ALGUM NÃO (∃~): 'Pelo menos um analista não sabe SQL'. Nunca negue Todo com Nenhum!"></textarea>
                 </div>
               </div>
               <div class="form-actions">
@@ -5241,7 +5454,8 @@
               <div>
                 <label>Modelo Gemini Padrão</label>
                 <select id="gModelSelect">
-                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recomendado · Ultra-rápido e Alta Disponibilidade · Free Tier)</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recomendado · Ultra-rápido e Alta
+                    Disponibilidade · Free Tier)</option>
                   <option value="gemini-3.6-flash">gemini-3.6-flash (Flash Equilibrado · Free Tier)</option>
                   <option value="gemini-3-flash-preview">gemini-3-flash-preview (Flash Alternativo · Free Tier)</option>
                   <option value="gemini-3.8-flash">gemini-3.8-flash (Flash Avançado · Free Tier)</option>
@@ -5340,8 +5554,12 @@
           <div class="backup-box">
             <button id="btnExport">Exportar backup (.json)</button>
             <button id="btnImportTrigger">Importar backup</button>
-            <button id="btnCalibrateLegacyMastery" title="Opcional: estima pontuação inicial (0–820) dos subtópicos que já possuem histórico de sessões antes do novo algoritmo">🎯 Calibrar níveis (0–1000) pelo histórico</button>
-            <button id="btnBackfillQuestionBank" title="Importa todas as questões já registradas no seu histórico antigo para o Banco Permanente de Questões">🗄️ Importar questões antigas para o Banco</button>
+            <button id="btnCalibrateLegacyMastery"
+              title="Opcional: estima pontuação inicial (0–820) dos subtópicos que já possuem histórico de sessões antes do novo algoritmo">🎯
+              Calibrar níveis (0–1000) pelo histórico</button>
+            <button id="btnBackfillQuestionBank"
+              title="Importa todas as questões já registradas no seu histórico antigo para o Banco Permanente de Questões">🗄️
+              Importar questões antigas para o Banco</button>
             <input type="file" id="importFile" accept=".json" style="display:none;">
             <br>
             <button class="danger" id="btnReset">Apagar dados deste edital</button>
@@ -6868,7 +7086,7 @@
         if (currentAlert.edital && currentAlert.edital.id !== state.activeEdital) {
           switchEdital(currentAlert.edital.id);
         }
-        openSimulatorForSession(currentAlert.entry.materiaId, currentAlert.entry.assuntoIds, currentAlert.entry.qtd, { tipo: currentAlert.entry.tipo });
+        openSimulatorForSession(currentAlert.entry.materiaId, currentAlert.entry.assuntoIds, currentAlert.entry.qtd, { tipo: currentAlert.entry.tipo, sessionId: currentAlert.entry.id });
         hideAlertUI();
       }
     };
@@ -7472,6 +7690,122 @@ Responda apenas com o JSON.`;
       });
     };
 
+    function getLogAssuntoIdSet(logEntry) {
+      const set = new Set();
+      if (!logEntry) return set;
+      if (logEntry.assuntoId) set.add(logEntry.assuntoId);
+      if (Array.isArray(logEntry.assuntoIds)) {
+        logEntry.assuntoIds.forEach(id => { if (id) set.add(id); });
+      }
+      return set;
+    }
+
+    function logMatchesScheduleSession(logEntry, sessionEntry) {
+      if (!logEntry || !sessionEntry) return false;
+      if (logEntry.materiaId !== sessionEntry.materiaId) return false;
+      const sessAssuntos = Array.isArray(sessionEntry.assuntoIds) ? sessionEntry.assuntoIds.filter(Boolean) : [];
+      if (sessAssuntos.length === 0) return true;
+      const logAssuntos = getLogAssuntoIdSet(logEntry);
+      return sessAssuntos.some(id => logAssuntos.has(id));
+    }
+
+    function getCompletedSessionsMapForDate(dateISO, container = state) {
+      const result = new Map();
+      if (!dateISO || !container) return result;
+      const daySessions = (container.schedule || [])
+        .filter(s => s && s.data === dateISO)
+        .sort((a, b) => String(a.horaInicio || '').localeCompare(String(b.horaInicio || '')) || String(a.id || '').localeCompare(String(b.id || '')));
+      if (!daySessions.length) return result;
+
+      const daySessionIds = new Set(daySessions.map(s => s.id));
+      const candidateLogs = (container.log || [])
+        .filter(l => {
+          if (!l || !l.date) return false;
+          if (l.scheduleSessionId && daySessionIds.has(l.scheduleSessionId)) return true;
+          const d = new Date(l.date);
+          return !Number.isNaN(d.getTime()) && fmtDateISO(d) === dateISO;
+        })
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      const remaining = [...candidateLogs];
+      const buildInfo = (log) => {
+        const total = Math.max(1, Number(log.total) || 1);
+        const acertos = Math.max(0, Number(log.acertos) || 0);
+        const pct = Math.round((acertos / total) * 100);
+        const dt = new Date(log.date);
+        const horaStr = !Number.isNaN(dt.getTime()) ? `${pad(dt.getHours())}:${pad(dt.getMinutes())}` : '';
+        return {
+          log,
+          acertos,
+          total,
+          pct,
+          minutos: Number(log.minutos) || 0,
+          horaStr,
+          origemIA: Boolean(log.origemIA)
+        };
+      };
+
+      // Passada 1: vínculo exato por scheduleSessionId
+      daySessions.forEach(s => {
+        const exactIdx = remaining.findIndex(l => l.scheduleSessionId && l.scheduleSessionId === s.id);
+        if (exactIdx !== -1) {
+          const [matched] = remaining.splice(exactIdx, 1);
+          result.set(s.id, buildInfo(matched));
+        }
+      });
+
+      // Passada 2: correspondência 1-para-1 no mesmo dia por matéria e assunto(s)
+      daySessions.forEach(s => {
+        if (result.has(s.id)) return;
+        const matchIdx = remaining.findIndex(l => {
+          const d = new Date(l.date);
+          if (Number.isNaN(d.getTime()) || fmtDateISO(d) !== dateISO) return false;
+          return logMatchesScheduleSession(l, s);
+        });
+        if (matchIdx !== -1) {
+          const [matched] = remaining.splice(matchIdx, 1);
+          result.set(s.id, buildInfo(matched));
+        }
+      });
+
+      return result;
+    }
+
+    function sessionDoneBadgeHtml(doneInfo) {
+      if (!doneInfo) return '';
+      return `<span class="session-done-pill" title="Estudo concluído (${doneInfo.acertos}/${doneInfo.total} · ${doneInfo.pct}%)">✔ Concluído · ${doneInfo.acertos}/${doneInfo.total} (${doneInfo.pct}%)</span>`;
+    }
+
+    function sessionDoneMetaHtml(doneInfo) {
+      if (!doneInfo) return '';
+      const parts = [];
+      if (doneInfo.horaStr) parts.push(`realizado às ${doneInfo.horaStr}`);
+      if (doneInfo.minutos > 0) parts.push(fmtHoras(doneInfo.minutos));
+      if (doneInfo.origemIA) parts.push('via IA');
+      return `<div class="session-done-meta">✔ Estudo concluído${parts.length ? ' · ' + parts.join(' · ') : ''}</div>`;
+    }
+
+    function dayProgressSummaryHtml(totalCount, doneCount, contextLabel = 'neste dia') {
+      if (!totalCount) return '';
+      const pct = Math.round((doneCount / totalCount) * 100);
+      const allDone = doneCount >= totalCount;
+      return `
+        <div class="day-progress-summary ${allDone ? 'all-done' : ''}">
+          <div>
+            <b style="color:${allDone ? 'var(--sage)' : 'var(--text)'};">
+              ${allDone ? '🎉 Todas as sessões concluídas' : `Progresso ${contextLabel}`}:
+            </b>
+            <span style="font-family:'JetBrains Mono',monospace;color:${allDone ? 'var(--sage)' : 'var(--amber)'};font-weight:700;margin-left:4px;">
+              ${doneCount}/${totalCount} (${pct}%)
+            </span>
+          </div>
+          <div class="day-progress-track" aria-label="Progresso de sessões concluídas">
+            <div class="day-progress-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderTabs() {
       const tabs = document.getElementById('tabs');
       const todayISO = fmtDateISO(new Date());
@@ -7479,7 +7813,16 @@ Responda apenas com o JSON.`;
       tabs.innerHTML = days.map(d => {
         const iso = fmtDateISO(d);
         const isToday = iso === todayISO;
-        return `<div class="tab ${iso === activeDate ? 'active' : ''} ${isToday ? 'today' : ''}" data-date="${iso}">${DIAS[d.getDay() === 0 ? 6 : d.getDay() - 1]}<span class="tab-date">${fmtDateShort(d)}</span></div>`;
+        const daySessions = state.schedule.filter(s => s.data === iso);
+        const doneMap = daySessions.length ? getCompletedSessionsMapForDate(iso) : null;
+        const doneCount = doneMap ? doneMap.size : 0;
+        let progHtml = '';
+        if (daySessions.length > 0) {
+          const allDone = doneCount >= daySessions.length;
+          const cls = allDone ? 'all-done' : (doneCount > 0 ? 'partial' : '');
+          progHtml = `<span class="tab-progress ${cls}">${allDone ? '✔ ' : ''}${doneCount}/${daySessions.length}</span>`;
+        }
+        return `<div class="tab ${iso === activeDate ? 'active' : ''} ${isToday ? 'today' : ''}" data-date="${iso}">${DIAS[d.getDay() === 0 ? 6 : d.getDay() - 1]}<span class="tab-date">${fmtDateShort(d)}</span>${progHtml}</div>`;
       }).join('');
       tabs.querySelectorAll('.tab').forEach(t => { t.onclick = () => { activeDate = t.dataset.date; renderTabs(); renderSessionList(); }; });
     }
@@ -7489,27 +7832,33 @@ Responda apenas com o JSON.`;
       const [y, m, d] = activeDate.split('-').map(Number);
       const label = `${DIAS[weekdayIndex(activeDate)]} ${fmtDateShort(new Date(y, m - 1, d))}`;
       if (items.length === 0) { list.innerHTML = `<div class="empty-state">Nenhuma sessão cadastrada para ${label}.</div>`; return; }
-      list.innerHTML = items.map(s => `
-    <div class="session-card">
-      <div class="session-time">${s.horaInicio}–${s.horaFim}<span class="freq">${Number(s.intervalo) === 0 ? 'notifica só no início' : `a cada ${s.intervalo} min`}</span></div>
+      const completedMap = getCompletedSessionsMapForDate(activeDate);
+      const summaryHtml = dayProgressSummaryHtml(items.length, completedMap.size, `em ${label}`);
+      list.innerHTML = summaryHtml + items.map(s => {
+        const doneInfo = completedMap.get(s.id);
+        return `
+    <div class="session-card ${doneInfo ? 'done' : ''}">
+      <div class="session-time">${doneInfo ? '✔ ' : ''}${s.horaInicio}–${s.horaFim}<span class="freq">${Number(s.intervalo) === 0 ? 'notifica só no início' : `a cada ${s.intervalo} min`}</span></div>
       <div class="session-body">
-        <div class="m">${escapeHtml(materiaNome(s.materiaId))}${sessionTypeBadgeHtml(s.tipo)}</div>
+        <div class="m">${escapeHtml(materiaNome(s.materiaId))}${sessionTypeBadgeHtml(s.tipo)}${sessionDoneBadgeHtml(doneInfo)}</div>
         <div class="a">${escapeHtml(assuntoNomes(s.assuntoIds))}</div>
         <div class="q">${s.qtd} questões ${Number(s.intervalo) === 0 ? 'na sessão' : 'por notificação'}</div>
+        ${sessionDoneMetaHtml(doneInfo)}
       </div>
       <div class="session-actions">
-        <button class="good" data-sim="${s.id}">✨ Resolver com IA</button>
+        <button class="${doneInfo ? '' : 'good'}" data-sim="${s.id}">${doneInfo ? '🔁 Estudar novamente' : '✨ Resolver com IA'}</button>
         <button data-open="${s.id}">Abrir link</button>
         <button data-edit="${s.id}">Editar</button>
         <button data-dup="${s.id}">Duplicar</button>
         <button class="danger" data-del="${s.id}">Excluir</button>
       </div>
     </div>
-  `).join('');
+  `;
+      }).join('');
       list.querySelectorAll('[data-sim]').forEach(b => {
         b.onclick = () => {
           const s = state.schedule.find(x => x.id === b.dataset.sim);
-          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd, { tipo: s.tipo });
+          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd, { tipo: s.tipo, sessionId: s.id });
         };
       });
       list.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const s = state.schedule.find(x => x.id === b.dataset.open); if (s) window.open(s.url, '_blank'); }; });
@@ -8486,7 +8835,10 @@ ${questionsText}`;
       sessions.sort((x, y) => x.time.localeCompare(y.time) || x.entry.id.localeCompare(y.entry.id));  // casa na ordem em que começaram
       const out = [];
       sessions.forEach(s => {
-        const matchIdx = remainingLogs.findIndex(l => l.materiaId === s.entry.materiaId && s.entry.assuntoIds.includes(l.assuntoId));
+        let matchIdx = remainingLogs.findIndex(l => l.scheduleSessionId && l.scheduleSessionId === s.entry.id);
+        if (matchIdx === -1) {
+          matchIdx = remainingLogs.findIndex(l => logMatchesScheduleSession(l, s.entry));
+        }
         if (matchIdx !== -1) remainingLogs.splice(matchIdx, 1);   // esse registro já foi "usado", não cobre outra sessão
         else out.push(s);
       });
@@ -8504,15 +8856,15 @@ ${questionsText}`;
       <div class="unlogged-item">
         <span>${escapeHtml(materiaNome(e.materiaId))} — ${escapeHtml(assuntoNomes(e.assuntoIds))} · ${range}${sessionTypeBadgeHtml(e.tipo)}</span>
         <div style="display:flex;gap:6px;">
-          <button class="small primary" data-simresult="${e.materiaId}|${(e.assuntoIds || []).join(',')}|${e.qtd}|${normalizeSessionType(e.tipo)}">✨ Resolver com IA</button>
+          <button class="small primary" data-simresult="${e.materiaId}|${(e.assuntoIds || []).join(',')}|${e.qtd}|${normalizeSessionType(e.tipo)}|${e.id || ''}">✨ Resolver com IA</button>
           <button class="small" data-fillresult="${e.materiaId}|${e.assuntoIds[0] || ''}">Registrar manual</button>
         </div>
       </div>`;
         }).join('');
       el.querySelectorAll('[data-simresult]').forEach(b => {
         b.onclick = () => {
-          const [mId, aIdsStr, qtd, tipo] = b.dataset.simresult.split('|');
-          openSimulatorForSession(mId, aIdsStr ? aIdsStr.split(',') : [], parseInt(qtd, 10) || 5, { tipo });
+          const [mId, aIdsStr, qtd, tipo, sessionId] = b.dataset.simresult.split('|');
+          openSimulatorForSession(mId, aIdsStr ? aIdsStr.split(',') : [], parseInt(qtd, 10) || 5, { tipo, sessionId: sessionId || null });
         };
       });
       el.querySelectorAll('[data-fillresult]').forEach(b => {
@@ -8528,7 +8880,7 @@ ${questionsText}`;
       });
     }
 
-    // lista simples de hoje (página inicial) — na próxima etapa ganha os estados agendado/atrasado/estudei
+    // lista de hoje (página inicial) com indicativo de sessões já realizadas
     function renderTodayList() {
       const el = document.getElementById('todayList');
       if (!el) return;
@@ -8538,24 +8890,30 @@ ${questionsText}`;
         el.innerHTML = '<div class="empty-state">Nada na agenda para hoje. Use o Calendário para planejar.</div>';
         return;
       }
-      el.innerHTML = items.map(s => `
-    <div class="session-card">
-      <div class="session-time">${s.horaInicio}–${s.horaFim}<span class="freq">${Number(s.intervalo) === 0 ? 'notifica só no início' : `a cada ${s.intervalo} min`}</span></div>
+      const completedMap = getCompletedSessionsMapForDate(todayISO);
+      const summaryHtml = dayProgressSummaryHtml(items.length, completedMap.size, 'de hoje');
+      el.innerHTML = summaryHtml + items.map(s => {
+        const doneInfo = completedMap.get(s.id);
+        return `
+    <div class="session-card ${doneInfo ? 'done' : ''}">
+      <div class="session-time">${doneInfo ? '✔ ' : ''}${s.horaInicio}–${s.horaFim}<span class="freq">${Number(s.intervalo) === 0 ? 'notifica só no início' : `a cada ${s.intervalo} min`}</span></div>
       <div class="session-body">
-        <div class="m">${escapeHtml(materiaNome(s.materiaId))}${sessionTypeBadgeHtml(s.tipo)}</div>
+        <div class="m">${escapeHtml(materiaNome(s.materiaId))}${sessionTypeBadgeHtml(s.tipo)}${sessionDoneBadgeHtml(doneInfo)}</div>
         <div class="a">${escapeHtml(assuntoNomes(s.assuntoIds))}</div>
         <div class="q">${s.qtd} questões ${Number(s.intervalo) === 0 ? 'na sessão' : 'por notificação'}</div>
+        ${sessionDoneMetaHtml(doneInfo)}
       </div>
       <div class="session-actions">
-        <button class="good" data-todaysim="${s.id}">✨ Resolver com IA</button>
+        <button class="${doneInfo ? '' : 'good'}" data-todaysim="${s.id}">${doneInfo ? '🔁 Estudar novamente' : '✨ Resolver com IA'}</button>
         <button data-todayopen="${s.id}">Abrir no Gran</button>
       </div>
     </div>
-  `).join('');
+  `;
+      }).join('');
       el.querySelectorAll('[data-todaysim]').forEach(b => {
         b.onclick = () => {
           const s = state.schedule.find(x => x.id === b.dataset.todaysim);
-          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd, { tipo: s.tipo });
+          if (s) openSimulatorForSession(s.materiaId, s.assuntoIds, s.qtd, { tipo: s.tipo, sessionId: s.id });
         };
       });
       el.querySelectorAll('[data-todayopen]').forEach(b => {
@@ -8784,7 +9142,7 @@ ${questionsText}`;
       document.getElementById('btnDownloadDossier').style.display = 'inline-block';
     };
     document.getElementById('btnCopyDossier').onclick = (e) => {
-      copyTextToClipboard(document.getElementById('dossierArea').value, e.currentTarget);
+                 oClipboard(document.getElementById('doss              value, e.currentTarget);
     };
     document.getElementById('btnDownloadDossier').onclick = () => {
       const md = document.getElementById('dossierArea').value || generateMentorDossier();
@@ -8935,18 +9293,17 @@ ${questionsText}`;
         return `
           <div class="nb-callout ${cls}" style="margin-top:8px;">
             <div class="nb-callout-head"><span>${escapeHtml(sec.title || defaultTitle)}</span></div>
-            <div class="md-render">${renderMarkdownSimple(sec.lines.join('\n').trim())}</div>
+            <            render">${renderMarkdownSimple(sec.lines.join('\n').trim())}</div>
           </div>
         `;
       }).join('');
     }
 
-    // rebaixa os títulos de um texto Markdown para que o mais alto fique em `minLevel` (não mexe em blocos de código)
-    function shiftHeadings(md, minLevel) {
+    // rebaixa os títulos de um texto Markdown para que o mais alto fique em `minLevel` (não mexe em blocos de códig            n shiftHeadings(md, minLevel) {
       const lines = String(md).split('\n');
       const isHead = l => /^#{1,6}\s/.test(l), isFence = l => /^\s*```/.test(l);
       let inFence = false, min = 7;
-      lines.forEach(l => { if (isFence(l)) inFence = !inFence; else if (!inFence && isHead(l)) min = Math.min(min, l.match(/^#+/)[0].length); });
+      lines.forEach(l => { if (is          Fence = !inFence; else if (!inFence && isHead(l)) min = Math.min(min, l.match(/^#+/)[0].length); });
       if (min === 7 || min >= minLevel) return String(md);
       const shift = minLevel - min;
       inFence = false;
@@ -8968,16 +9325,14 @@ ${questionsText}`;
       out += `- **Edital:** ${activeEditalName()}\n- **Matéria:** ${materiaNome(l.materiaId)}\n`;
       out += `- **Resultado:** ${l.acertos}/${l.total} (${pct}%)${l.primeiroEstudo ? ' · primeiro estudo' : ''}\n- **Status:** ${CAD_LABEL[cadStatus(l)]}\n`;
       if (l.observacao) out += `- **Observação:** ${l.observacao}\n`;
-      out += `\n## Análise\n\n${shiftHeadings(String(l.caderno && l.caderno.analise || '').trim(), 3) || '_Ainda sem análise._'}\n\n## Questões erradas\n`;
+      out += `\n## Análise\n\n${shiftHeadings(String(l.caderno && l.caderno.analise || '').trim(), 3) |          m análise._'}\n\n## Questões erradas\n`;
       errs.forEach((e, i) => {
         const code = extractQuestionCode(e.link), rep = code ? codeCounts[code] : 0;
-        out += `\n### ${i + 1}) ${code ? 'Q' + code : 'Questão'} · marquei ${e.marcada || '—'} · gabarito ${e.correta || '—'}${rep > 1 ? ` · errada ${rep}x` : ''}\n\n`;
-        if (e.link) out += `${e.link}\n\n`;
-        if (e.texto) out += `${e.texto}\n\n`;
+        out += `\n### ${i + 1}) ${code ? 'Q' + code : 'Questão'} · marquei ${e.          —'} · gabarito            '—'}${rep > 1 ? ` · errada ${rep}x` : ''}\n\n`;
+        if (e.link) out += `${e.link}\             (e.texto) out += `${e.texto}\n\n`;
         if (e.comentario) out += `**Comentário do professor:**\n\n${e.comentario}\n\n`;
         if (e.analiseIA) out += `**Diagnóstico IA:**\n\n${e.analiseIA}\n`;
-      });
-      return out.trim() + '\n';
+              return out.trim() + '\n';
     }
 
     function buildSubjectNotebookMarkdown(assuntoId) {
@@ -9082,23 +9437,19 @@ ${questionsText}`;
       document.querySelectorAll('#cadViewModePills .period-tab').forEach(t => {
         t.classList.toggle('active', t.dataset.cadmode === cadViewMode);
         t.onclick = () => {
-          cadViewMode = t.dataset.cadmode;
-          renderCaderno();
-        };
+                  e = t.dataset.cadmode;
+          rende                  };
       });
 
-      const statusSel = document.getElementById('cadStatusFilter');
-      const nbWrap = document.getElementById('cadNotebookWrap');
-      const sessListEl = document.getElementById('cadList');
-
-      if (cadViewMode === 'sessao') {
+      const statusSel           etElementById('cadStatusFilter');
+               p = document.getElementById('cadNotebookWrap');
+      const sessListEl = document.getElementById('cadLi            f (cadViewMode === 'sessao') {
         statusSel.style.display = '';
         nbWrap.style.display = 'none';
         sessListEl.style.display = '';
-        renderCadernoSessionView();
-      } else {
+        renderCadernoSess               } else {
         statusSel.style.display = 'none';
-        nbWrap.style.display = '';
+        nbWrap.sty           '';
         sessListEl.style.display = 'none';
         renderCadernoSubjectNotebook();
       }
@@ -9108,7 +9459,7 @@ ${questionsText}`;
       const sidebar = document.getElementById('nbSidebar');
       const page = document.getElementById('nbPage');
       const sum = document.getElementById('cadSummary');
-      const mf = document.getElementById('cadMateriaFilter').value;
+      const mf = d        tElementById('cadMateriaFilter').value;
       const searchQ = normTxt((document.getElementById('cadSearchInput') && document.getElementById('cadSearchInput').value) || '');
 
       const allErrors = getAllErrors();
@@ -9267,11 +9618,10 @@ ${questionsText}`;
             <div class="nb-stat-chip">Superadas: <b style="color:var(--sage)">${curStats.reviewedCount}</b></div>
           </div>
           <div class="nb-actions-row">
-            <button class="primary small" id="btnNbSynthesizeAI">✨ ${hasSintese ? 'Atualizar Resumo do Assunto com IA' : 'Consolidar Resumo do Assunto com IA'}</button>
-            <button class="good small" id="btnNbPracticeAssunto">🎯 Praticar este Assunto (${curStats.pendingCount ? `inclui ${curStats.pendingCount} revisão(ões)` : 'IA'})</button>
-            <button class="small" id="btnNbFlashcardsAssunto" style="border-color:rgba(242,169,59,0.55);color:var(--amber);">⚡ Flashcards deste Assunto</button>
-            <button class="small" id="btnNbTogglePersonalNote">📌 ${nbEditingPersonalNote ? 'Fechar Editor de Nota' : (nbEntry.notaPessoal ? 'Editar Minha Nota Pessoal' : '+ Adicionar Minha Nota Pessoal')}</button>
-            ${hasSintese ? `<button class="small" id="btnNbToggleEditSintese">✏️ ${nbEditingSynthese ? 'Fechar Edição do Guia' : 'Editar Guia'}</button>` : ''}
+            <button class="primary small" id="btnNbSynthesizeAI">✨ ${hasSintese ? 'Atualizar         sunto com IA' : 'Consolidar Resumo d        m IA'}</button>
+            <button class="good         tnNbPracticeAssunto">🎯 Praticar este Assunto (${c        ingCount ? `inclui ${curStat        nt} revisão(ões)` : 'IA'})</button>
+            <button class="small" id="btnNbFlas        o" style="border-color:rgba(242,169,59,0.5        (--amber);">⚡ Flashcards deste Assunto</b               <button class="small" id="btnNbTogglePerso        ${nbEditingPersonalNote ? 'Fechar Editor de Nota' : (nbEntry.notaPessoal ? 'Editar Minha Nota Pessoal' : '+ Adicio        ta Pessoal')}</button>
+            ${hasSintese ?         ss="small" id="btnNbToggleEditSintese">✏️ ${nbEditingSynthese ? 'Fechar Edição do Gu        r Guia'}</button>` : ''}
             <button class="small" id="btnNbCopyAssuntoMd">📋 Copiar Página (.md)</button>
           </div>
         </div>
@@ -9381,7 +9731,7 @@ ${questionsText}`;
                     ${renderSrsStepperHtml(st)}
                     <span class="nb-pill ${e.revisado ? 'ok' : 'err'}">${e.revisado ? '🏆 Dominada (25d)' : st.label}</span>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px;" onclick="event.stopPropagation();">
+                  <div style="display:flex;align-items:center;gap:8px;" onclick="eve      pagation();">
                     <label class="flag-check" style="font-size:12px;cursor:pointer;">
                       <input type="checkbox" data-nbrevcheck="${qKey}" ${e.revisado ? 'checked' : ''}> Dominada
                     </label>
@@ -9857,6 +10207,9 @@ ${questionsText}`;
       renderPendingRevisions();
       renderWeakSpots();
       renderUnloggedToday();
+      renderTodayList();
+      renderTabs();
+      renderSessionList();
       if (typeof updateSimRevisionPreview === 'function') updateSimRevisionPreview();
 
       // histórico completo (não filtrado por período — é o registro integral)
@@ -11480,13 +11833,13 @@ ${questionsText}`;
             .join('\n\n');
           const safeBase = sanitizeWarmupSpoilers(truncate(conciseBase, 380));
           if (safeBase) {
-            return { markdown: safeBase, sourceLabel: '💡 Fundamento Rápido', isFallback: true };
+            r            : safeBase, sourceLabel: '💡 Fundamento Rápido', isFallback: true };
           }
         }
       }
 
-      const comentRaw = (errObj && errObj.comentario && String(errObj.comentario).trim())
-        || (!isAdaptiveNewQ && qFallback && qFallback.comentarioProfessor && String(qFallback.comentarioProfessor).trim())
+      const come            && errObj.comentario && String(errObj.comentario).trim())
+        || (!isAdaptiveNewQ && qFallback && qFallback.comenta          & String(qFallback.comentarioProfessor).trim())
         || '';
       if (comentRaw) {
         const safeComent = sanitizeWarmupSpoilers(comentRaw);
@@ -11814,6 +12167,7 @@ ${questionsText}`;
     }
 
     let pendingValidationBatteryFlag = false;
+    let pendingScheduleSessionId = null;
 
     function populateSimAssuntoChecks() {
       const mid = document.getElementById('simMateriaSelect').value;
@@ -12091,7 +12445,7 @@ ${questionsText}`;
       scheduleSimBankStatsRefresh();
     }
 
-    document.getElementById('simMateriaSelect').addEventListener('change', populateSimAssuntoChecks);
+    document.getElementById('simMateriaSelect').addEventListener('change', () => { pendingScheduleSessionId = null; populateSimAssuntoChecks(); });
     document.getElementById('simTotalQtd').addEventListener('input', () => { pendingValidationBatteryFlag = false; updateSimRevisionPreview(); });
     document.getElementById('simIncludeRevs').addEventListener('change', updateSimRevisionPreview);
     const simReviewModeEl = document.getElementById('simReviewMode');
@@ -12109,6 +12463,7 @@ ${questionsText}`;
       showPage('estudo');
       setEstudoSubtab('simulador');
       pendingValidationBatteryFlag = Boolean(opts && opts.isValidationBattery);
+      pendingScheduleSessionId = (opts && opts.sessionId) ? String(opts.sessionId) : null;
       const matSel = document.getElementById('simMateriaSelect');
       if (materiaId && state.materias.some(m => m.id === materiaId)) {
         matSel.value = materiaId;
@@ -12154,11 +12509,10 @@ ${questionsText}`;
       }
       syncSimReviewModeUI();
       updateSimRevisionPreview();
-      document.getElementById('simSetupPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('simSe            ntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // ---------- Estado e Execução da Bateria no Simulador ----------
-    let simState = null;
+    // ---------- Estado e Execução da Bateria no Simulador              simState = null;
     let simTimerInterval = null;
 
     function formatTimerMMSS(sec) {
@@ -12242,6 +12596,7 @@ ${questionsText}`;
         formato: simState.formato || 'multipla_escolha',
         primeiroEstudo: Boolean(simState.primeiroEstudo),
         isValidationBattery: Boolean(simState.isValidationBattery),
+        scheduleSessionId: simState.scheduleSessionId || null,
         compositionMode: simState.compositionMode || 'focada',
         subtopicStartLevels: simState.subtopicStartLevels || {},
         currentIndex: simState.currentIndex || 0,
@@ -12362,6 +12717,7 @@ ${questionsText}`;
         formato: pack.formato || 'multipla_escolha',
         primeiroEstudo: Boolean(pack.primeiroEstudo),
         isValidationBattery: Boolean(pack.isValidationBattery),
+        scheduleSessionId: pack.scheduleSessionId || null,
         compositionMode: pack.compositionMode || 'focada',
         subtopicStartLevels: startLevels,
         questions: hydrated,
@@ -12667,11 +13023,10 @@ ${questionsText}`;
       }
 
       const tableNotice = simBankStatsCache.tableMissing
-        ? `<div class="hint" style="margin-top:4px;color:var(--amber);">⚠️ A tabela <code>painel_questions</code> ainda não foi criada no Supabase (rode o SQL de <code>supabase-schema.sql</code>). Enquanto isso, o fallback local continua funcionando com seus erros salvos.</div>`
+        ? `<div class          e="margin-top:4px;color:var(--amber);">⚠️ A tabela <code>painel_questions</code> ainda não foi criada no Supabase (rode o SQL de <code>supabase-schema.sql</code>). Enquanto isso, o fallback local continua funcionando com seus erros salvos.</div>`
         : '';
 
-      bar.innerHTML = `
-        <div class="sim-bank-bar">
+      bar.innerHTML           <div class="sim-bank-bar">
           <div class="sim-bank-bar-head">
             <div>
               <b style="color:#8cc5f2;">🗄️ Banco Permanente de Questões:</b>
@@ -12953,6 +13308,8 @@ ${questionsText}`;
 
       const { plan } = buildCurrentBatterySlotPlan({ isValidationBattery: Boolean(isValidationBattery || pendingValidationBatteryFlag) });
       pendingValidationBatteryFlag = false;
+      const linkedScheduleSessionId = pendingScheduleSessionId || null;
+      pendingScheduleSessionId = null;
 
       if (source !== 'bank' && plan.reviewMode === 'review_only' && (!plan.slots || plan.slots.length === 0)) {
         showToast('Não há questões/erros pendentes na fila de revisão deste(s) subtópico(s). Use "🗄️ Montar do Banco" ou altere o tipo da sessão.');
@@ -13163,6 +13520,7 @@ ${questionsText}`;
           formato,
           primeiroEstudo,
           isValidationBattery: Boolean(plan.isValidationBattery),
+          scheduleSessionId: linkedScheduleSessionId,
           compositionMode: source === 'bank' ? 'banco' : plan.compositionMode,
           subtopicStartLevels,
           currentIndex: 0,
@@ -13190,6 +13548,7 @@ ${questionsText}`;
           formato,
           primeiroEstudo,
           isValidationBattery: Boolean(plan.isValidationBattery),
+          scheduleSessionId: linkedScheduleSessionId,
           compositionMode: source === 'bank' ? 'banco' : plan.compositionMode,
           subtopicStartLevels,
           questions: combined,
@@ -13895,12 +14254,12 @@ ${questionsText}`;
             alternativas: q.alternativas,
             marcada: q.selectedLetter,
             correta: q.correta,
-            resolucaoPassoAPassoVerificada: q.resolucaoPassoAPassoVerificada || '',
-            comentarioProfessor: q.comentarioProfessor,
+            resolucaoPassoAPassoVerificada: q.resolucaoPa        erificada || '',
+            comentarioProfessor: q.co        ofessor,
             geradaPelaIA: !q.isReview || Boolean(q.geradaPelaIA),
-            acertou: q.selectedLetter === q.correta,
+           certou: q.selectedLetter === q.correta,
             isReview: Boolean(q.isReview || q.isActiveReview),
-            pastMarcada: q.pastMarcada,
+             tMarcada: q.pastMarcada,
             pastDate: q.pastDate
           })
         });
@@ -13941,7 +14300,7 @@ ${questionsText}`;
       q.confirmed = true;
       const acertou = q.selectedLetter === q.correta;
       const sLevel = (simState.subtopicStartLevels && simState.subtopicStartLevels[q.assuntoId]) || getSubtopicMastery(q.assuntoId).level;
-      const deltaInfo = AE.computeQuestionScoreDelta({
+      const deltaInfo = AE.compute      ScoreDelta({
         studentLevel: sLevel,
         questionLevel: q.nivel,
         isCorrect: acertou,
@@ -14135,7 +14494,7 @@ ${questionsText}`;
     document.getElementById('btnSimFinish').onclick = () => {
       if (!simState) return;
       stopSimTimer();
-      const { packId, materiaId, assuntoIds, questions, elapsedSeconds, primeiroEstudo, banca, concurso, isValidationBattery, compositionMode } = simState;
+      const { packId, materiaId, assuntoIds, questions, elapsedSeconds, primeiroEstudo, banca, concurso, isValidationBattery, scheduleSessionId, compositionMode } = simState;
       const nowIso = new Date().toISOString();
       const todayIso = fmtDateISO(new Date(nowIso));
       const total = questions.length;
@@ -14200,7 +14559,7 @@ ${questionsText}`;
         const chatHistory = Array.isArray(q.chatHistory) ? q.chatHistory.map(c => ({ ...c })) : [];
 
         // Se era uma questão original repetida que o aluno errou/chutou de novo, atualiza a ficha original sem duplicar no Caderno
-        const hasSourceRef = Boolean(q.isExactReview && Array.isArray(q.sourceRefs) && q.sourceRefs.length > 0);
+        const hasSourceRef = Boolean(q.isExactReview && Array.isArray(q.sourceRefs) && q.sourceRefs.length > 0 );
         if (hasSourceRef) {
           q.sourceRefs.forEach(ref => {
             const origLog = state.log.find(l => l.id === ref.logId);
@@ -14328,6 +14687,7 @@ ${questionsText}`;
         observacao: `Bateria Adaptativa N1–N5 (${compositionMode || 'focada'} · ${total}q${revCount ? ` · ${revCount} rev. ativa` : ''})`,
         minutos,
         origemIA: true,
+        ...(scheduleSessionId ? { scheduleSessionId } : {}),
         ...(primeiroEstudo ? { primeiroEstudo: true } : {}),
         ...(analysesParts.length ? { caderno: { analise: analysesParts.join('\n\n---\n\n'), status: 'rascunho' } } : {}),
         ...(pendingHitItems.length ? { pendingHitItems } : {})
@@ -14424,9 +14784,9 @@ ${questionsText}`;
     if (btnCalibLegacy) {
       btnCalibLegacy.onclick = () => {
         showConfirm(
-          'Deseja estimar a pontuação inicial (0–820 pts) dos subtópicos que ainda estão no estado inicial (200 pts) usando seu histórico antigo de sessões?\n\nSubtópicos que já tiveram baterias no novo algoritmo NÃO serão sobrescritos.',
+          'Deseja estimar a pontuação inicial (0–820 pts) dos subtópicos que ainda estão no estado inicial (200 pts) usando seu histórico antigo de sessões?\n\nSubtópicos que já tiveram bate          oritmo NÃO serão sobrescritos.',
           () => {
-            const map = ensureSubtopicMasteryMap();
+            const map           MasteryMap();
             let updated = 0;
             (state.assuntos || []).forEach(a => {
               const existing = map[a.id];
@@ -14867,8 +15227,7 @@ ${questionsText}`;
           errCount++;
           aiQueueStatusMap[item.key] = { state: 'error', note: err.message || 'Falha ao consultar Gemini' };
           if (isLikelyNetworkError(err)) {
-            aiQueueStopRequested = true;
-          }
+            aiQueueStopRequested =rue     }
         }
 
         if (progBar) progBar.style.width = `${Math.round(((i + 1) / total) * 100)}%`;

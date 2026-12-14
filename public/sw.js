@@ -1,4 +1,4 @@
-const CACHE_NAME = 'painel-estudos-v18';
+const CACHE_NAME = 'painel-estudos-v19';
 const FONT_CACHE = 'painel-estudos-fonts-v1';
 const ASSETS = [
   '/',
