@@ -1,0 +1,21 @@
+{
+  "id": "/r1/",
+  "name": "Treino R-1 — Psicotécnico",
+  "short_name": "Treino R-1",
+  "description": "Treino passo a passo de raciocínio lógico visual (estilo Teste R-1) com foco em sobreposição de traços.",
+  "start_url": "/r1/",
+  "scope": "/r1/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8fc",
+  "theme_color": "#1d4ed8",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/r1/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

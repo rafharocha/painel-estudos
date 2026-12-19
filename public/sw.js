@@ -1,4 +1,4 @@
-const CACHE_NAME = 'painel-estudos-v19';
+const CACHE_NAME = 'painel-estudos-v20';
 const FONT_CACHE = 'painel-estudos-fonts-v1';
 const ASSETS = [
   '/',
@@ -19,7 +19,11 @@ self.addEventListener('activate', (event) => {
   const keep = new Set([CACHE_NAME, FONT_CACHE]);
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => !keep.has(k) && !k.startsWith('treino-r1-'))
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
@@ -29,7 +33,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
+  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/r1'))) {
     return;
   }
 

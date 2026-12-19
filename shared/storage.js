@@ -10,6 +10,7 @@ import {
 
 export const STATE_KEY = 'painel_state';
 export const SETTINGS_KEY = 'gemini_settings';
+export const R1_PROGRESS_KEY = 'r1_progress';
 export const DEFAULT_SUPABASE_TABLE = 'painel_store';
 export const DEFAULT_QUESTIONS_TABLE = 'painel_questions';
 
@@ -78,12 +79,20 @@ export function createStorageAdapter({
   const stateFile = dataDir ? path.join(dataDir, 'painel-data.json') : '';
   const settingsFile = dataDir ? path.join(dataDir, 'gemini-settings.json') : '';
   const questionBankFile = dataDir ? path.join(dataDir, 'question-bank.json') : '';
+  const r1ProgressFile = dataDir ? path.join(dataDir, 'r1-progress.json') : '';
 
   // Mutex em memória para o modo local em disco
   let localWriteChain = Promise.resolve();
   function withLocalWriteLock(fn) {
     const next = localWriteChain.then(fn, fn);
     localWriteChain = next.catch(() => {});
+    return next;
+  }
+
+  let localR1WriteChain = Promise.resolve();
+  function withLocalR1WriteLock(fn) {
+    const next = localR1WriteChain.then(fn, fn);
+    localR1WriteChain = next.catch(() => {});
     return next;
   }
 
@@ -719,6 +728,96 @@ export function createStorageAdapter({
     };
   }
 
+  // ---------- PROGRESSO ISOLADO DO TREINO R-1 (r1_progress / data/r1-progress.json) ----------
+  async function readR1Progress() {
+    assertStorageReady();
+    if (useSupabase) {
+      const row = await supabaseReadRow(R1_PROGRESS_KEY);
+      return row && row.payload ? row.payload : null;
+    }
+    try {
+      const raw = await fs.readFile(r1ProgressFile, 'utf-8');
+      return JSON.parse(raw);
+    } catch (err) {
+      if (err.code === 'ENOENT') return null;
+      throw err;
+    }
+  }
+
+  async function syncR1Progress(resolverFn, { maxRetries = 4 } = {}) {
+    assertStorageReady();
+
+    if (!useSupabase) {
+      return withLocalR1WriteLock(async () => {
+        const current = await readR1Progress();
+        const resolved = resolverFn(current);
+        if (!resolved.skippedEmptyClient) {
+          await writeFileAtomic(r1ProgressFile, JSON.stringify(resolved.progress, null, 2));
+        }
+        return resolved;
+      });
+    }
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      const row = await supabaseReadRow(R1_PROGRESS_KEY);
+      const serverProgress = row && row.payload ? row.payload : null;
+      const expectedRev = row ? Number(row.rev || 0) : null;
+      const resolved = resolverFn(serverProgress);
+
+      if (resolved.skippedEmptyClient) {
+        return resolved;
+      }
+
+      const nowIso = (resolved.progress && resolved.progress.meta && resolved.progress.meta.updatedAt) || new Date().toISOString();
+      const nextRev = Number(resolved.rev) || 1;
+      const cleanPayload = stripNullChars(resolved.progress);
+
+      if (expectedRev === null) {
+        const insertRes = await supabaseRequest(encodeURIComponent(cleanTable), {
+          method: 'POST',
+          extraHeaders: { Prefer: 'return=representation' },
+          body: {
+            key: R1_PROGRESS_KEY,
+            payload: cleanPayload,
+            rev: nextRev,
+            updated_at: nowIso
+          }
+        });
+        if (insertRes.ok) {
+          return resolved;
+        }
+        if (insertRes.status === 409 && attempt < maxRetries) {
+          continue;
+        }
+        throw formatSupabaseError(insertRes, 'inserir progresso R-1');
+      }
+
+      const patchQuery = `${encodeURIComponent(cleanTable)}?key=eq.${encodeURIComponent(R1_PROGRESS_KEY)}&rev=eq.${expectedRev}`;
+      const patchRes = await supabaseRequest(patchQuery, {
+        method: 'PATCH',
+        extraHeaders: { Prefer: 'return=representation' },
+        body: {
+          payload: cleanPayload,
+          rev: nextRev,
+          updated_at: nowIso
+        }
+      });
+
+      if (!patchRes.ok) {
+        throw formatSupabaseError(patchRes, 'atualizar progresso R-1');
+      }
+
+      if (Array.isArray(patchRes.data) && patchRes.data.length > 0) {
+        return resolved;
+      }
+
+      if (attempt < maxRetries) {
+        continue;
+      }
+      throw makeConfigError('Conflito simultâneo ao sincronizar progresso R-1 no Supabase. Tente novamente.', 409);
+    }
+  }
+
   return {
     backend,
     useSupabase,
@@ -735,6 +834,8 @@ export function createStorageAdapter({
     listQuestionsForEdital,
     getQuestionBankStats,
     queryQuestionBank,
-    backfillQuestionsFromState
+    backfillQuestionsFromState,
+    readR1Progress,
+    syncR1Progress
   };
 }

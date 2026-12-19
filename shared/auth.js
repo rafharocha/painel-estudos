@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 
 export const SESSION_COOKIE_NAME = 'painel_session';
+export const R1_SESSION_COOKIE_NAME = 'r1_session';
 const DEFAULT_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 min
 const RATE_LIMIT_MAX_ATTEMPTS = 12;
@@ -35,31 +36,39 @@ export function timingSafeStringEqual(a, b) {
 
 export function createAuthHelper({
   appPassword = process.env.APP_PASSWORD || '',
+  r1Pin = process.env.R1_PIN || '',
   sessionSecret = process.env.SESSION_SECRET || '',
   isVercel = Boolean(process.env.VERCEL),
   allowPublicAccess = String(process.env.ALLOW_PUBLIC_ACCESS || '').toLowerCase() === 'true',
   sessionTtlMs = DEFAULT_SESSION_TTL_MS
 } = {}) {
   const cleanPassword = String(appPassword || '').trim();
+  const cleanR1Pin = String(r1Pin || '').trim();
   const misconfigured = (isVercel && !cleanPassword && !allowPublicAccess)
     ? 'Acesso bloqueado por segurança: defina a variável de ambiente APP_PASSWORD na Vercel para proteger seu painel pessoal.'
     : null;
   const authRequired = Boolean(cleanPassword || misconfigured);
+  const r1PinRequired = Boolean(cleanR1Pin);
 
   const hmacKey = crypto
     .createHash('sha256')
     .update(String(sessionSecret || '').trim() || `painel-estudos-session-v1:${cleanPassword}`)
     .digest();
 
+  const r1HmacKey = crypto
+    .createHash('sha256')
+    .update(String(sessionSecret || '').trim() || `r1-trainer-session-v1:${cleanR1Pin}:${cleanPassword}`)
+    .digest();
+
   const failedLoginsByIp = new Map();
 
-  function signToken(payloadObj) {
+  function signToken(payloadObj, keyBuf = hmacKey) {
     const encoded = Buffer.from(JSON.stringify(payloadObj), 'utf-8').toString('base64url');
-    const sig = crypto.createHmac('sha256', hmacKey).update(encoded).digest('base64url');
+    const sig = crypto.createHmac('sha256', keyBuf).update(encoded).digest('base64url');
     return `${encoded}.${sig}`;
   }
 
-  function verifyToken(token) {
+  function verifyToken(token, keyBuf = hmacKey) {
     if (!token || typeof token !== 'string') return false;
     const dotIdx = token.indexOf('.');
     if (dotIdx <= 0) return false;
@@ -67,7 +76,7 @@ export function createAuthHelper({
     const sig = token.slice(dotIdx + 1);
     if (!encoded || !sig) return false;
 
-    const expectedSig = crypto.createHmac('sha256', hmacKey).update(encoded).digest('base64url');
+    const expectedSig = crypto.createHmac('sha256', keyBuf).update(encoded).digest('base64url');
     const sigBuf = Buffer.from(sig);
     const expectedBuf = Buffer.from(expectedSig);
     if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
@@ -178,9 +187,63 @@ export function createAuthHelper({
     res.setHeader('Set-Cookie', parts.join('; '));
   }
 
+  function isR1Authenticated(req) {
+    if (!r1PinRequired) return true;
+    const cookies = parseCookies(req && req.headers && req.headers.cookie);
+    if (verifyToken(cookies[R1_SESSION_COOKIE_NAME], r1HmacKey)) return true;
+    // Quem já está autenticado no painel principal também pode ver o progresso R-1
+    if (cleanPassword && verifyToken(cookies[SESSION_COOKIE_NAME], hmacKey)) return true;
+    return false;
+  }
+
+  function verifyR1Pin(candidate) {
+    if (!cleanR1Pin || typeof candidate !== 'string') return false;
+    return timingSafeStringEqual(candidate.trim(), cleanR1Pin);
+  }
+
+  function issueR1SessionCookie(req, res) {
+    const token = signToken({ v: 1, scope: 'r1', exp: Date.now() + sessionTtlMs }, r1HmacKey);
+    const maxAgeSec = Math.floor(sessionTtlMs / 1000);
+    const parts = [
+      `${R1_SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+      'Path=/',
+      'HttpOnly',
+      'SameSite=Lax',
+      `Max-Age=${maxAgeSec}`
+    ];
+    if (isSecureRequest(req)) {
+      parts.push('Secure');
+    }
+    res.setHeader('Set-Cookie', parts.join('; '));
+  }
+
+  function clearR1SessionCookie(req, res) {
+    const parts = [
+      `${R1_SESSION_COOKIE_NAME}=`,
+      'Path=/',
+      'HttpOnly',
+      'SameSite=Lax',
+      'Max-Age=0'
+    ];
+    if (isSecureRequest(req)) {
+      parts.push('Secure');
+    }
+    res.setHeader('Set-Cookie', parts.join('; '));
+  }
+
+  function requireR1AuthMiddleware(req, res, next) {
+    if (!r1PinRequired) return next();
+    if (isR1Authenticated(req)) return next();
+    return res.status(401).json({
+      ok: false,
+      pinRequired: true,
+      error: 'Digite o PIN de acesso do Treino R-1 para sincronizar seu progresso.'
+    });
+  }
+
   function requireAuthMiddleware(req, res, next) {
     if (!req.path.startsWith('/api/')) return next();
-    if (req.path === '/api/health' || req.path.startsWith('/api/auth/')) return next();
+    if (req.path === '/api/health' || req.path.startsWith('/api/auth/') || req.path.startsWith('/api/r1/')) return next();
     if (misconfigured) {
       return res.status(503).json({
         ok: false,
@@ -201,15 +264,21 @@ export function createAuthHelper({
 
   return {
     authRequired,
+    r1PinRequired,
     misconfigured,
     getStatus,
     isAuthenticated,
+    isR1Authenticated,
     verifyPassword,
+    verifyR1Pin,
     issueSessionCookie,
     clearSessionCookie,
+    issueR1SessionCookie,
+    clearR1SessionCookie,
     checkRateLimit,
     recordFailedAttempt,
     clearFailedAttempts,
-    requireAuthMiddleware
+    requireAuthMiddleware,
+    requireR1AuthMiddleware
   };
 }

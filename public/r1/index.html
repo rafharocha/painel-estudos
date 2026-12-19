@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Treino R-1" />
+  <title>Treino R-1 — Psicotécnico Passo a Passo</title>
+  <link rel="manifest" href="/r1/manifest.webmanifest" />
+  <link rel="icon" href="/r1/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/r1/icon.svg" />
+  <link rel="stylesheet" href="/r1/styles.css" />
+</head>
+<body>
+  <div id="app" class="r1-shell">
+    <!-- Top Header (visível nas abas principais) -->
+    <header id="mainHeader" class="r1-header">
+      <div class="r1-header-brand">
+        <div class="r1-logo" aria-hidden="true">R1</div>
+        <div>
+          <h1 class="r1-title">Treino R-1</h1>
+          <p class="r1-subtitle">Raciocínio visual sem pressa</p>
+        </div>
+      </div>
+      <div id="syncBadge" class="r1-sync-badge" title="Status da sincronização na nuvem">
+        <span class="r1-sync-dot"></span>
+        <span id="syncText">Sincronizando…</span>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main id="mainContent" class="r1-main">
+      <!-- ABA 1: INÍCIO -->
+      <section id="viewHome" class="r1-view active" aria-label="Início do Treino R-1">
+        <div class="r1-hero-card">
+          <div class="r1-hero-top">
+            <div>
+              <span class="r1-pill r1-pill-focus">★ Foco especial</span>
+              <h2>Destrave a Sobreposição de Traços</h2>
+              <p>Treino guiado em escada suave com <strong>Raio-X colorido</strong> mostrando exatamente quais traços ficam e quais se cancelam.</p>
+            </div>
+          </div>
+          <div class="r1-hero-actions">
+            <button id="btnStartSobreposicao" class="r1-btn r1-btn-primary r1-btn-lg" type="button">
+              ✨ Começar Treino de Sobreposição (10 questões)
+            </button>
+            <div class="r1-hero-row">
+              <button id="btnStartDaily" class="r1-btn r1-btn-soft" type="button">
+                🎯 Treino do Dia (10)
+              </button>
+              <button id="btnStartSimulado" class="r1-btn r1-btn-outline" type="button">
+                ⏱️ Simulado R-1 (40)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini resumo de hoje -->
+        <div id="homeQuickStats" class="r1-quick-stats">
+          <div class="r1-stat-chip">
+            <span class="r1-stat-val" id="homeTodayCount">0 / 10</span>
+            <span class="r1-stat-lbl">Meta de hoje</span>
+          </div>
+          <div class="r1-stat-chip">
+            <span class="r1-stat-val" id="homeStreak">0 dias</span>
+            <span class="r1-stat-lbl">Sequência</span>
+          </div>
+          <div class="r1-stat-chip">
+            <span class="r1-stat-val" id="homeAcc">—</span>
+            <span class="r1-stat-lbl">Acerto geral</span>
+          </div>
+        </div>
+
+        <!-- Banner rápido para o Guia dos 4 Passos -->
+        <button id="btnOpenGuideCard" class="r1-guide-banner" type="button">
+          <span class="r1-guide-banner-ico">💡</span>
+          <span class="r1-guide-banner-text">
+            <strong>Não sabe qual é a lógica logo de cara?</strong>
+            <span>Veja os 4 Passos de Ouro e os 3 segredos da sobreposição</span>
+          </span>
+          <span class="r1-chevron">›</span>
+        </button>
+
+        <!-- Lista dos 9 Módulos -->
+        <div class="r1-section-head">
+          <h3>Trilha por Padrão (sem cronômetro)</h3>
+          <p>Treine um tipo de raciocínio por vez, no seu ritmo e com dicas.</p>
+        </div>
+        <div id="modulesList" class="r1-modules-list"></div>
+      </section>
+
+      <!-- ABA 2: EVOLUÇÃO -->
+      <section id="viewProgress" class="r1-view" aria-label="Evolução e Estatísticas">
+        <div class="r1-section-head">
+          <h2>Sua Evolução</h2>
+          <p>Salvo automaticamente na nuvem para acompanhar no celular ou no computador.</p>
+        </div>
+
+        <div class="r1-kpi-grid">
+          <div class="r1-kpi-card">
+            <span class="r1-kpi-label">Questões feitas</span>
+            <strong class="r1-kpi-value" id="progTotalAnswered">0</strong>
+          </div>
+          <div class="r1-kpi-card">
+            <span class="r1-kpi-label">Taxa de acerto</span>
+            <strong class="r1-kpi-value" id="progAccuracy">—</strong>
+          </div>
+          <div class="r1-kpi-card">
+            <span class="r1-kpi-label">Sequência atual</span>
+            <strong class="r1-kpi-value" id="progStreak">0 dias</strong>
+          </div>
+          <div class="r1-kpi-card">
+            <span class="r1-kpi-label">Melhor sequência</span>
+            <strong class="r1-kpi-value" id="progBestStreak">0 dias</strong>
+          </div>
+        </div>
+
+        <div class="r1-card">
+          <div class="r1-card-head">
+            <h3>Domínio por Padrão</h3>
+            <button id="btnTrainWeakest" class="r1-btn r1-btn-sm r1-btn-primary" type="button">
+              Treinar pontos fracos
+            </button>
+          </div>
+          <div id="progModulesList" class="r1-prog-modules"></div>
+        </div>
+
+        <div class="r1-card">
+          <div class="r1-card-head">
+            <h3>Histórico de Simulados (40 questões)</h3>
+          </div>
+          <div id="progSimsList" class="r1-sims-list"></div>
+        </div>
+
+        <div class="r1-card r1-sync-card">
+          <div class="r1-card-head">
+            <h3>Sincronização</h3>
+            <button id="btnManualSync" class="r1-btn r1-btn-sm r1-btn-outline" type="button">
+              🔄 Atualizar agora
+            </button>
+          </div>
+          <p id="progSyncDetail" class="r1-muted-note">Verificando conexão com o servidor…</p>
+        </div>
+      </section>
+
+      <!-- ABA 3: GUIA DOS 4 PASSOS + SOBREPOSIÇÃO -->
+      <section id="viewGuide" class="r1-view" aria-label="Guia de Estratégias R-1">
+        <div class="r1-section-head">
+          <h2>Como Enxergar a Lógica</h2>
+          <p>Sempre que travar numa prancha, siga esta ordem simples — nunca tente adivinhar de uma vez.</p>
+        </div>
+
+        <div class="r1-card">
+          <h3>Os 4 Passos de Ouro</h3>
+          <ol class="r1-steps-list">
+            <li>
+              <strong>Olhe primeiro na HORIZONTAL (→)</strong>
+              <span>Compare a 1ª figura com a 2ª e veja o que nasceu na 3ª. Se não fizer sentido, olhe de cima para baixo (↓).</span>
+            </li>
+            <li>
+              <strong>Separe um detalhe de cada vez</strong>
+              <span>Pergunte nessa ordem: <em>1) O formato mudou? 2) Girou? 3) Trocou cor/listra? 4) Contou ou sobrepôs traços?</em></span>
+            </li>
+            <li>
+              <strong>Use o botão ✕ para riscar as impossíveis</strong>
+              <span>Só de riscar 3 ou 4 alternativas erradas, a resposta certa salta aos olhos!</span>
+            </li>
+            <li>
+              <strong>Na sobreposição, pense em "papel manteiga"</strong>
+              <span>Imagine colocar a 1ª figura transparente em cima da 2ª e verifique na 1ª linha o que aconteceu com os traços repetidos.</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="r1-card">
+          <h3>Os 3 Segredos da Sobreposição de Traços</h3>
+          <p class="r1-muted-note">Quando vir muitos traços na 1ª e na 2ª figura, quase sempre é UMA destas 3 regras (olhe a 1ª linha para descobrir qual!):</p>
+          <div id="guideXrayExamples" class="r1-guide-examples"></div>
+        </div>
+
+        <div class="r1-guide-cta">
+          <button id="btnGuideGoPractice" class="r1-btn r1-btn-primary r1-btn-lg" type="button">
+            ✨ Praticar Sobreposição agora
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA DE EXERCÍCIO (FOCO TOTAL) -->
+      <section id="viewQuiz" class="r1-view r1-quiz-view" aria-label="Exercício R-1">
+        <div class="r1-quiz-topbar">
+          <button id="btnExitQuiz" class="r1-icon-btn" type="button" aria-label="Sair do treino">
+            ← Sair
+          </button>
+          <div class="r1-quiz-meta">
+            <span id="quizCounter" class="r1-quiz-counter">1 / 10</span>
+            <span id="quizTag" class="r1-quiz-tag">Sobreposição</span>
+          </div>
+          <div id="quizTimerWrap" class="r1-timer-wrap hidden">
+            <span id="quizTimerText" class="r1-timer-text">30:00</span>
+            <button id="btnToggleTimerVis" class="r1-timer-toggle" type="button" title="Mostrar ou ocultar relógio">👁️</button>
+          </div>
+          <button id="btnQuickGuideInQuiz" class="r1-icon-btn r1-icon-btn-soft" type="button" aria-label="Abrir resumo de passos">
+            💡 Passos
+          </button>
+        </div>
+
+        <div class="r1-progress-track" aria-hidden="true">
+          <div id="quizProgressBar" class="r1-progress-fill" style="width: 10%"></div>
+        </div>
+
+        <!-- Barra de navegação rápida exclusiva do Simulado 40 questões -->
+        <div id="simNavBar" class="r1-sim-nav hidden">
+          <button id="btnSimPrev" class="r1-btn r1-btn-sm r1-btn-outline" type="button">← Anterior</button>
+          <button id="btnSimMap" class="r1-btn r1-btn-sm r1-btn-soft" type="button">Mapa (0/40)</button>
+          <button id="btnSimFinish" class="r1-btn r1-btn-sm r1-btn-primary" type="button">Finalizar</button>
+        </div>
+
+        <p id="quizPrompt" class="r1-quiz-prompt"></p>
+
+        <!-- Matriz da Questão -->
+        <div id="quizBoardWrap" class="r1-board-wrap"></div>
+
+        <!-- Ajuda progressiva (apenas modos de treino) -->
+        <div id="hintSection" class="r1-hint-section">
+          <button id="btnHint" class="r1-btn r1-btn-hint" type="button">
+            💡 Me ajude a ver a lógica (Dica 1/3)
+          </button>
+          <div id="hintBox" class="r1-hint-box hidden"></div>
+        </div>
+
+        <!-- Instrução de eliminar opções -->
+        <div class="r1-options-head">
+          <span>Escolha a peça que completa o <strong>?</strong></span>
+          <span class="r1-eliminate-tip">Toque no <strong>✕</strong> para riscar erradas</span>
+        </div>
+
+        <!-- Grade de 6 Alternativas -->
+        <div id="quizOptions" class="r1-options-grid"></div>
+
+        <!-- Feedback + Raio-X Visual após confirmar -->
+        <div id="feedbackBox" class="r1-feedback-box hidden"></div>
+
+        <!-- Ação Principal Fixa na Base -->
+        <div class="r1-quiz-footer">
+          <button id="btnConfirmAnswer" class="r1-btn r1-btn-primary r1-btn-lg" type="button" disabled>
+            Toque em uma figura acima
+          </button>
+          <button id="btnNextQuestion" class="r1-btn r1-btn-primary r1-btn-lg hidden" type="button">
+            Próxima questão →
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA DE RESULTADO / RESUMO DA SESSÃO -->
+      <section id="viewSummary" class="r1-view" aria-label="Resumo da Sessão">
+        <div id="summaryCard" class="r1-summary-card"></div>
+      </section>
+    </main>
+
+    <!-- Navegação Inferior Mobile -->
+    <nav id="bottomNav" class="r1-bottom-nav" aria-label="Navegação principal">
+      <button class="r1-nav-btn active" data-tab="home" type="button">
+        <span class="r1-nav-ico">🏠</span>
+        <span>Início</span>
+      </button>
+      <button class="r1-nav-btn" data-tab="progress" type="button">
+        <span class="r1-nav-ico">📈</span>
+        <span>Evolução</span>
+      </button>
+      <button class="r1-nav-btn" data-tab="guide" type="button">
+        <span class="r1-nav-ico">💡</span>
+        <span>Como Pensar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Mapa de Questões do Simulado -->
+  <div id="simMapModal" class="r1-modal hidden" role="dialog" aria-modal="true" aria-label="Mapa do Simulado">
+    <div class="r1-modal-sheet">
+      <div class="r1-modal-head">
+        <h3>Ir para questão</h3>
+        <button id="btnCloseSimMap" class="r1-icon-btn" type="button">✕ Fechar</button>
+      </div>
+      <p class="r1-muted-note">Azul = respondida · Branco = em aberto</p>
+      <div id="simMapGrid" class="r1-sim-map-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Lembrete Rápido dos 4 Passos (durante o exercício) -->
+  <div id="quickGuideModal" class="r1-modal hidden" role="dialog" aria-modal="true" aria-label="Lembrete rápido">
+    <div class="r1-modal-sheet">
+      <div class="r1-modal-head">
+        <h3>💡 Os 4 Passos Rápidos</h3>
+        <button id="btnCloseQuickGuide" class="r1-icon-btn" type="button">✕ Fechar</button>
+      </div>
+      <ol class="r1-steps-list r1-steps-compact">
+        <li><strong>1º Olhe na linha (→)</strong> — se não fizer sentido, olhe na coluna (↓).</li>
+        <li><strong>2º Veja um detalhe por vez:</strong> forma → giro → cor → traços.</li>
+        <li><strong>3º Na sobreposição:</strong> pergunte na 1ª linha se <em>juntou tudo</em>, <em>repetiu e sumiu</em>, ou <em>ficou só o igual</em>.</li>
+        <li><strong>4º Risque com ✕</strong> as opções que já sabe que estão erradas!</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Modal: PIN opcional (só aparece se R1_PIN estiver configurado no servidor) -->
+  <div id="pinModal" class="r1-modal hidden" role="dialog" aria-modal="true" aria-label="PIN de acesso">
+    <div class="r1-modal-sheet">
+      <h3>Digite o PIN do Treino R-1</h3>
+      <p class="r1-muted-note">Informe o código configurado para sincronizar seu progresso na nuvem.</p>
+      <form id="pinForm" class="r1-pin-form">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="PIN" required />
+        <p id="pinError" class="r1-pin-error hidden"></p>
+        <button class="r1-btn r1-btn-primary r1-btn-lg" type="submit">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/r1/app.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ import { resolveSyncState } from './shared/state-merge.js';
 import { createStorageAdapter } from './shared/storage.js';
 import { createAuthHelper } from './shared/auth.js';
 import { computeQuestionFingerprint } from './shared/question-bank.js';
+import { normalizeR1Progress, resolveR1Sync } from './shared/r1-progress.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -136,6 +137,92 @@ app.post('/api/auth/login', async (req, res) => {
 app.post('/api/auth/logout', (req, res) => {
   auth.clearSessionCookie(req, res);
   res.json({ ok: true });
+});
+
+// ---------- ROTAS ISOLADAS DO TREINO R-1 (/api/r1/*) ----------
+// Só lê/grava a chave 'r1_progress' (sem acesso ao painel_state, banco de questões ou Gemini).
+app.get('/api/r1/auth/status', (req, res) => {
+  res.json({
+    ok: true,
+    pinRequired: auth.r1PinRequired,
+    authenticated: auth.isR1Authenticated(req),
+    storageBackend: storage.backend,
+    storageConfigured: storage.isConfigured
+  });
+});
+
+app.post('/api/r1/auth/login', async (req, res) => {
+  if (!auth.r1PinRequired) {
+    return res.json({ ok: true, pinRequired: false, authenticated: true });
+  }
+  const limit = auth.checkRateLimit(req);
+  if (limit.blocked) {
+    return res.status(429).json({
+      ok: false,
+      error: `Muitas tentativas incorretas. Aguarde ${Math.ceil(limit.retryAfterSec / 60)} min e tente novamente.`
+    });
+  }
+  const pin = req.body && typeof req.body.pin === 'string' ? req.body.pin : '';
+  if (!auth.verifyR1Pin(pin)) {
+    auth.recordFailedAttempt(req);
+    await new Promise((r) => setTimeout(r, 350));
+    return res.status(401).json({ ok: false, error: 'PIN incorreto.' });
+  }
+  auth.clearFailedAttempts(req);
+  auth.issueR1SessionCookie(req, res);
+  return res.json({ ok: true, pinRequired: true, authenticated: true });
+});
+
+app.post('/api/r1/auth/logout', (req, res) => {
+  auth.clearR1SessionCookie(req, res);
+  res.json({ ok: true });
+});
+
+app.get('/api/r1/progress', auth.requireR1AuthMiddleware, async (req, res) => {
+  try {
+    const raw = await storage.readR1Progress();
+    const progress = normalizeR1Progress(raw);
+    const rev = Number(progress.meta && progress.meta.rev) || 0;
+    return res.json({
+      ok: true,
+      progress,
+      rev,
+      storageBackend: storage.backend
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/r1/progress/sync', auth.requireR1AuthMiddleware, async (req, res) => {
+  try {
+    const bodyText = JSON.stringify(req.body || {});
+    if (Buffer.byteLength(bodyText, 'utf-8') > 131072) {
+      return res.status(413).json({ ok: false, error: 'Payload de progresso R-1 excede o limite de 128 KB.' });
+    }
+    const { progress: clientProgress, forceReplace = false } = req.body || {};
+    if (!clientProgress || typeof clientProgress !== 'object') {
+      return res.status(400).json({ ok: false, error: 'Progresso R-1 inválido para sincronização.' });
+    }
+    const result = await storage.syncR1Progress((serverProgress) =>
+      resolveR1Sync({
+        serverProgress,
+        clientProgress,
+        forceReplace: Boolean(forceReplace),
+        nowIso: new Date().toISOString()
+      })
+    );
+    return res.json({
+      ok: true,
+      progress: result.progress,
+      rev: result.rev,
+      merged: result.merged,
+      storageBackend: storage.backend,
+      ...(result.skippedEmptyClient ? { skippedEmptyClient: true } : {})
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ ok: false, error: err.message });
+  }
 });
 
 // Protege todas as demais rotas /api/* quando APP_PASSWORD está configurado (ou na Vercel)
